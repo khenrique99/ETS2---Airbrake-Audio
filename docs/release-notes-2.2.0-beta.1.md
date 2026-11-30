@@ -1,8 +1,8 @@
 **🇧🇷 Português** · [🇺🇸 English](#-english)
 
-## Airbrake Audio 2.2.0-beta.1 — ETS2 1.62.x — BETA DE TESTE
+## Airbrake Audio 2.2.0-beta — ETS2 1.62.x — BETA EXPERIMENTAL
 
-> 🧪 **Beta de teste do painel dentro do jogo.** Foi testado **só com um "jogo falso" em DirectX 11**, nunca no ETS2 de verdade. Para uso normal, prefira a versão estável [2.1.0](https://github.com/khenrique99/ETS2---Airbrake-Audio/releases/tag/v2.1.0%2Bets2.1.62). Salve o jogo antes de usar.
+> 🧪 **Beta experimental do painel dentro do jogo.** Esta versão foi atualizada: o plugin agora tenta capturar falhas do painel (desligando o painel em vez de fechar o jogo, quando possível) e registra no `game.log.txt` cada etapa ao abrir. Foi testado **só com um "jogo falso" em DirectX 11**, nunca no ETS2 de verdade. Para uso normal, prefira a versão estável [2.1.0](https://github.com/khenrique99/ETS2---Airbrake-Audio/releases/tag/v2.1.0%2Bets2.1.62). Salve o jogo antes de usar.
 
 ### O que muda
 
@@ -25,9 +25,9 @@ Roteiro: [docs/TESTE-NO-JOGO.md](https://github.com/khenrique99/ETS2---Airbrake-
 
 ## 🇺🇸 English
 
-## Airbrake Audio 2.2.0-beta.1 — ETS2 1.62.x — TEST BETA
+## Airbrake Audio 2.2.0-beta — ETS2 1.62.x — EXPERIMENTAL BETA
 
-> 🧪 **Test beta of the in-game panel.** It was tested **only with a "fake game" in DirectX 11**, never in the real ETS2. For normal use, prefer the stable [2.1.0](https://github.com/khenrique99/ETS2---Airbrake-Audio/releases/tag/v2.1.0%2Bets2.1.62). Save your game first.
+> 🧪 **Experimental beta of the in-game panel.** This build was updated: the plugin now tries to catch panel failures (turning the panel off instead of closing the game, when possible) and logs each opening step to `game.log.txt`. It was tested **only with a "fake game" in DirectX 11**, never in the real ETS2. For normal use, prefer the stable [2.1.0](https://github.com/khenrique99/ETS2---Airbrake-Audio/releases/tag/v2.1.0%2Bets2.1.62). Save your game first.
 
 ### What changes
 
