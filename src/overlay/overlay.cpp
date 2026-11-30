@@ -111,7 +111,7 @@ LRESULT defProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     return g.unicodeWindow ? DefWindowProcW(h, m, w, l) : DefWindowProcA(h, m, w, l);
 }
 
-LRESULT CALLBACK gameWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
+LRESULT gameWndProcImpl(HWND h, UINT m, WPARAM w, LPARAM l) {
     Overlay &ov = Overlay::instance();
     if (!ov.isOpen() || !g.imguiReady || g.shuttingDown.load()) return callOriginal(h, m, w, l);
 
@@ -160,6 +160,33 @@ LRESULT CALLBACK gameWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     default:
         break;
     }
+    return callOriginal(h, m, w, l);
+}
+
+void logFailure(const char *where, bool cppException);
+int recordSeh(EXCEPTION_POINTERS *info);
+
+LRESULT guardedWndProc(HWND h, UINT m, WPARAM w, LPARAM l, bool &cppException) {
+    try {
+        return gameWndProcImpl(h, m, w, l);
+    } catch (...) {
+        cppException = true;
+        return callOriginal(h, m, w, l);
+    }
+}
+
+// Roda na thread da janela do jogo: qualquer falha nossa desliga o painel e devolve a mensagem ao jogo,
+// em vez de derrubar o processo.
+LRESULT CALLBACK gameWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
+    bool cppException = false;
+    __try {
+        const LRESULT r = guardedWndProc(h, m, w, l, cppException);
+        if (!cppException) return r;
+    } __except (recordSeh(GetExceptionInformation())) {
+    }
+    g.failed = true;
+    Overlay::instance().close();
+    logFailure("tratamento de teclado/mouse", cppException);
     return callOriginal(h, m, w, l);
 }
 
@@ -245,6 +272,12 @@ bool ensureImGui(IDXGISwapChain *swap) {
             dev->Release();
             return false;
         }
+        // Cada etapa vai para o log: se o jogo cair aqui, a ultima linha mostra onde.
+        DXGI_SWAP_CHAIN_DESC desc{};
+        swap->GetDesc(&desc);
+        log::info("Painel no jogo: iniciando o ImGui (janela %p, %ux%u, formato %d, buffers %u, efeito %d).",
+                  static_cast<void *>(hwnd), desc.BufferDesc.Width, desc.BufferDesc.Height,
+                  static_cast<int>(desc.BufferDesc.Format), desc.BufferCount, static_cast<int>(desc.SwapEffect));
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
         ImGuiIO &io = ImGui::GetIO();
@@ -257,7 +290,9 @@ bool ensureImGui(IDXGISwapChain *swap) {
         const float scale = scaleFor(hwnd);
         g.fonts = ui::loadFonts(scale);
         g.fontScale = scale;
+        log::info("Painel no jogo: fontes carregadas (Segoe UI: %s).", g.fonts.unicode ? "sim" : "nao");
         if (!ImGui_ImplWin32_Init(hwnd) || !ImGui_ImplDX11_Init(dev, ctx)) {
+            log::error("Painel no jogo: o ImGui nao iniciou (Win32/DX11).");
             ImGui::DestroyContext();
             ctx->Release();
             dev->Release();
@@ -314,11 +349,42 @@ void renderFrame(IDXGISwapChain *swap) {
     }
 }
 
-bool renderSafe(IDXGISwapChain *swap) {
-    __try {
+// Codigo e endereco da ultima falha do Windows (SEH) pegada nos nossos desvios, para o log.
+std::atomic<unsigned long> lastSehCode{0};
+std::atomic<const void *> lastSehAddress{nullptr};
+
+int recordSeh(EXCEPTION_POINTERS *info) {
+    if (info && info->ExceptionRecord) {
+        lastSehCode = info->ExceptionRecord->ExceptionCode;
+        lastSehAddress = info->ExceptionRecord->ExceptionAddress;
+    }
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
+void logFailure(const char *where, bool cppException) {
+    if (cppException) {
+        log::error("Painel no jogo: excecao C++ em %s.", where);
+    } else {
+        log::error("Painel no jogo: falha do Windows em %s (codigo 0x%08lX, endereco %p).", where,
+                   lastSehCode.load(), lastSehAddress.load());
+    }
+}
+
+// Excecao C++ nao e pega por __except; o try/catch fica separado para o __try nao misturar com destrutores.
+bool renderGuarded(IDXGISwapChain *swap, bool &cppException) {
+    try {
         renderFrame(swap);
         return true;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    } catch (...) {
+        cppException = true;
+        return false;
+    }
+}
+
+bool renderSafe(IDXGISwapChain *swap, bool &cppException) {
+    __try {
+        return renderGuarded(swap, cppException);
+    } __except (recordSeh(GetExceptionInformation())) {
         return false;
     }
 }
@@ -340,10 +406,12 @@ void maybeRender(IDXGISwapChain *swap, UINT flags) {
         return;
     }
     g.wasOpen = true;
-    if (!renderSafe(swap)) {
+    bool cppException = false;
+    if (!renderSafe(swap, cppException)) {
         g.failed = true;
         Overlay::instance().close();
-        log::error("Painel no jogo: erro ao desenhar; desligado nesta sessao.");
+        logFailure("desenho do painel", cppException);
+        log::error("Painel no jogo: desligado nesta sessao.");
     }
 }
 
@@ -501,6 +569,7 @@ void Overlay::toggle() {
         g.uiCtx.messageArmed = false;
     }
     open_ = now;
+    log::info("Painel no jogo: %s pelo atalho.", now ? "aberto" : "fechado");
 }
 
 void Overlay::close() { open_ = false; }
