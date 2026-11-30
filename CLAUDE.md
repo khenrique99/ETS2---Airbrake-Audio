@@ -37,7 +37,7 @@ Projeto irmão (mesmo padrão de arquitetura, tela e releases): `ETS2---Trailer-
 Tipos: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `chore`.
 Escopos: `audio`, `brake`, `config`, `app`, `overlay`, `ipc`, `hotkeys`, `build`, `docs`.
 
-Betas (ex.: `2.2.0-beta.1`): a versão em `src/version.h` leva o sufixo; a tag é `v2.2.0-beta.1+ets2.1.62` **na `dev`**
+Betas (ex.: `2.2.0-beta-experimental`): a versão em `src/version.h` leva o sufixo; a tag é `v2.2.0-beta-experimental+ets2.1.62` **na `dev`**
 (a `main` continua na estável), com `scripts/build.ps1 -GameTag ETS2-1.62-beta` e
 `scripts/publish-release.ps1 -Game 1.62 -Branch dev -ZipSuffix -beta -Prerelease -NotesFile ...` (pré-lançamento no GitHub).
 

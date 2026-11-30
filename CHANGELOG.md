@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and the proje
 - **Painel dentro do jogo** (beta): o desenho do painel e o tratamento de teclado/mouse da janela do jogo agora capturam exceções C++ e falhas do Windows; em vez de derrubar o jogo, o painel desliga naquela sessão e o motivo vai para o `game.log.txt`. A inicialização do painel registra cada etapa no log, para diagnosticar o fechamento do jogo ao apertar o atalho.
   / **In-game panel** (beta): panel drawing and the game window's keyboard/mouse handling now catch C++ exceptions and Windows faults; instead of taking the game down, the panel turns off for that session and the reason goes to `game.log.txt`. Panel startup logs each step, to diagnose the game closing when the shortcut is pressed.
 
-## [2.2.0-beta.1] - 2026-11-27
+## [2.2.0-beta-experimental] - 2026-11-27
 
 **Português:** a tela de ajustes agora abre **dentro do jogo**, como no Trailer Control (beta).
 

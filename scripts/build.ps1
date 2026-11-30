@@ -35,7 +35,7 @@ if (-not $SkipTests) {
 }
 
 # Versao a partir de src\version.h
-$version = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'AIRBRAKE_AUDIO_VERSION\s+"(\d+\.\d+\.\d+)')).Groups[1].Value # so a parte numerica (2.2.0-beta.1 -> 2.2.0)
+$version = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'AIRBRAKE_AUDIO_VERSION\s+"(\d+\.\d+\.\d+)')).Groups[1].Value # so a parte numerica (2.2.0-beta-experimental -> 2.2.0)
 if (-not $version) { throw 'Versao nao encontrada em src\version.h' }
 $base = "AirbrakeAudio-v$version-$GameTag"
 $rel = "$root\build\Release"

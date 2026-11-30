@@ -7,7 +7,7 @@ A **sound** plugin for **Euro Truck Simulator 2** (and ATS) with an **in-game pa
 
 | | |
 |---|---|
-| **Version** | 2.2.0-beta.1 (in-game panel beta; stable: 2.1.0) |
+| **Version** | 2.2.0-beta-experimental (in-game panel beta; stable: 2.1.0) |
 | **Game** | ETS2 **1.62.x** (Steam, 64-bit); it only reads the pedal and speed through the Telemetry SDK |
 | **System** | Windows 10/11 64-bit |
 | **Mode** | single-player and multiplayer (it only plays local audio, it changes nothing in the game) |

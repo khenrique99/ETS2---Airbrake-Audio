@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-# Versao completa (pode ter sufixo de beta: 2.2.0-beta.1) para a tag; so a parte numerica no nome do zip.
+# Versao completa (pode ter sufixo de beta: 2.2.0-beta-experimental) para a tag; so a parte numerica no nome do zip.
 $full = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'AIRBRAKE_AUDIO_VERSION\s+"([^"]+)"')).Groups[1].Value
 if (-not $full) { throw 'Versao nao encontrada em src\version.h' }
 $version = ([regex]::Match($full, '^\d+\.\d+\.\d+')).Value

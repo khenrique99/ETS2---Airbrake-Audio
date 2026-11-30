@@ -8,7 +8,7 @@ quando ele é solto.
 
 | | |
 |---|---|
-| **Versão** | 2.2.0-beta.1 (beta do painel no jogo; estável: 2.1.0) |
+| **Versão** | 2.2.0-beta-experimental (beta do painel no jogo; estável: 2.1.0) |
 | **Jogo** | ETS2 **1.62.x** (Steam, 64 bits); só lê pedal e velocidade pelo Telemetry SDK |
 | **Sistema** | Windows 10/11 64 bits |
 | **Modo** | single-player e multiplayer (só toca áudio local, não altera nada do jogo) |
