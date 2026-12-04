@@ -99,14 +99,15 @@ Experimentais (ex.: `1.1.0-experimental`; o único sufixo aceito): a versão em 
 
 ### 2.2 Threads (crítico)
 - Callbacks de telemetria rodam na **thread do jogo** e nunca esperam por outra thread.
-- `AppBridge` (thread própria) lê `command.txt`, aplica numa **cópia** dos ajustes e grava `status.json`; o jogo pega
+- `AppBridge` (thread própria, dorme até um evento: comando do painel, arquivo novo na pasta do IPC ou janela do app) lê `command.txt`, aplica numa **cópia** dos ajustes e grava `status.json` **só** na partida, a cada comando e enquanto a janela do app existir (nunca batimento sem leitor); o jogo pega
   a cópia com `takePending()` no `frame_end`. O jogo publica métricas por atomics (`Metrics`).
 - `HotkeyListener` só abre/fecha o painel (`Overlay::toggle()`, uma flag) ou chama `showSettingsApp()`; nunca mexe no áudio.
 - Painel dentro do jogo: os hooks e o ImGui rodam na **thread de render**, nunca na do jogo. O painel só fala com o
   plugin por `PanelHost` (`snapshot()` e `submit()`, implementados pelo `AppBridge` com mutex curto); comandos do
   painel entram na fila da ponte (seq 0) e passam pela mesma `interpretCommand` do `command.txt`. O `Overlay` é
   alocado no heap e nunca destruído; `shutdown()` desfaz hooks e espera quem estiver dentro deles antes de a DLL e a ponte saírem.
-- Mudar o ganho (`boost_db`) recalcula os buffers: só com as vozes paradas (`BrakeSounds::applyConfig` faz isso).
+- `AudioEngine` tem thread própria: carrega os WAV e abre o dispositivo na partida e recalcula o ganho (`boost_db`) relendo o WAV do disco (sem cópia "crua" na memória). A thread do jogo só chama `requestBoost` / `boostReady` / `commitBoost` (`ISoundOutput`) e nunca espera o cálculo; `BrakeSounds::update` para as vozes e troca os buffers só quando está pronto. Antes de o som carregar, os métodos do motor não fazem nada.
+- O volume do freio só vai ao `ISoundOutput` quando muda (degrau de 0,002): cada chamada toma o lock do XAudio2.
 
 ### 2.3 Ajustes (uma tabela só)
 Todo ajuste numérico vive em `floatFields()` (`src/config.cpp`): lê o `.ini`, vai no `status.json`, recebe
@@ -148,7 +149,7 @@ src/
   brake_sounds.*        máquina de estados do freio/saída de ar (puro)
   blinker_alarm.*       alarme da seta: quando apitar + apito embutido (puro; fala com ISoundOutput; sem boost, volume = da voz)
   sound_output.h        ISoundOutput
-  audio_engine.*        XAudio2 (implementa ISoundOutput)
+  audio_engine.*        XAudio2 (implementa ISoundOutput); carga e recálculo do ganho numa thread própria
   wav.*                 parser WAV + ganho com limitador suave
   config.*              .ini, tabela de ajustes, sanitização
   app_bridge.*          thread: command.txt + comandos do painel -> ajustes, status.json, atalho (implementa PanelHost)

@@ -47,6 +47,14 @@ Marque o resultado de cada item e cole no PR. Jogo: ETS2 1.62.x, Steam, 64 bits.
 | 31 | Pausar com a seta ligada e a carreta engatada | Silêncio imediato; ao voltar, volta a apitar na acendida seguinte | |
 | 32 | Pôr um WAV curto em `[blinker] file=` e reiniciar | Toca o seu som; com arquivo inexistente, o `game.log.txt` avisa e toca o apito embutido | |
 | 33 | Com o Trailer Control instalado junto | O apito toca **uma vez** por acendida (o Trailer Control não tem mais o alarme) | |
+| 34 | Abrir o jogo e olhar o `game.log.txt` | Aparece `[TrailerSounds] Sons carregados em ... ms.` (ou `Sem som: ...` com o motivo); o jogo abre sem demorar mais que antes | |
+| 35 | Logo após o jogo carregar, frear de imediato | O freio toca normalmente (se for no primeiro segundo, o som pode entrar um instante depois) | |
+| 36 | Painel aberto, frear e **arrastar o Ganho** de um lado a outro | O jogo **não engasga** (sem queda de FPS a cada passo); o freio cala um instante e volta com o ganho novo, mais alto ou mais baixo | |
+| 37 | Com o painel interno e **sem** abrir o `TrailerSounds.exe`, jogar uns 2 minutos e olhar a data de modificação de `Documentos\ETS2TrailerSounds\status.json` | A data **não muda** durante o jogo (só muda ao mexer em ajustes) | |
+| 38 | Abrir o `TrailerSounds.exe` com o jogo rodando | Mostra o plugin conectado e as métricas ao vivo em menos de 1 s; ao fechar o app, o `status.json` para de ser regravado | |
+| 39 | **Ctrl + =** várias vezes, inclusive um toque bem rápido | O painel abre e fecha em todos os toques | |
+| 40 | Frear forte e longo e soltar (saída de ar), depois uma freada leve com o pedal estável | Mesmo som e mesma sensação de antes: sem degraus ou cortes no volume ao mexer o pedal | |
+| 41 | Gerenciador de Tarefas: memória do `eurotrucks2.exe` com o plugin ligado (comparar com a 1.0.0) | Cerca de 10 MB a menos que na 1.0.0 (informativo) | |
 
 > **Alarme da seta:** a lógica (quando apitar, prévia, ajustes) foi testada sem o jogo; o nome dos canais
 > (`truck.light.lblinker`/`rblinker`, `trailer.0.connected`) e o som no jogo ainda **não foram ouvidos no ETS2**.

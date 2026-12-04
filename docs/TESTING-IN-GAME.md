@@ -47,6 +47,14 @@ Record each result and paste it in the PR. Game: ETS2 1.62.x, Steam, 64-bit.
 | 31 | Pause with the signal on and the trailer coupled | Silence at once; on resume it beeps again on the next lamp-on | |
 | 32 | Put a short WAV in `[blinker] file=` and restart | Your sound plays; with a missing file, `game.log.txt` warns and the built-in beep plays | |
 | 33 | With Trailer Control installed too | The beep plays **once** per lamp-on (Trailer Control no longer has the alarm) | |
+| 34 | Start the game and read `game.log.txt` | `[TrailerSounds] Sons carregados em ... ms.` appears (or `Sem som: ...` with the reason); the game starts no slower than before | |
+| 35 | Brake right after the game finishes loading | The brake plays normally (within the first second the sound may come in a moment late) | |
+| 36 | With the panel open, brake and **drag Gain** back and forth | The game **does not stutter** (no FPS drop at each step); the brake goes quiet for a moment and returns with the new gain, louder or quieter | |
+| 37 | With the in-game panel and **without** opening `TrailerSounds.exe`, play for ~2 minutes and check the modified date of `Documents\ETS2TrailerSounds\status.json` | The date **does not change** during play (only when adjusting settings) | |
+| 38 | Open `TrailerSounds.exe` while the game is running | It shows the plugin connected and live metrics in under 1 s; when the app closes, `status.json` stops being rewritten | |
+| 39 | Press **Ctrl + =** several times, including a very quick tap | The panel opens and closes on every tap | |
+| 40 | Long hard brake and release (air release), then a light brake with a steady pedal | Same sound and feel as before: no volume steps or cuts when moving the pedal | |
+| 41 | Task Manager: memory of `eurotrucks2.exe` with the plugin on (compare with 1.0.0) | About 10 MB less than 1.0.0 (informational) | |
 
 > **Turn-signal alarm:** the logic (when to beep, preview, settings) was tested without the game; the channel names
 > (`truck.light.lblinker`/`rblinker`, `trailer.0.connected`) and the sound in-game have **not been heard in ETS2** yet.
