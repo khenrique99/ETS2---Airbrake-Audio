@@ -1,9 +1,11 @@
 # CLAUDE.md — ETS2 Airbrake Audio
 
-Plugin nativo (DLL x64, C++17) de **som de freio** para Euro Truck Simulator 2 (e ATS), com um **painel dentro do
-jogo** (Dear ImGui sobre o DirectX 11) que mostra métricas ao vivo e ajusta o plugin, e o app `AirbrakeAudio.exe`
-(mesma tela em janela separada, usada como alternativa). Só lê pedal e velocidade pelo Telemetry SDK oficial; nunca
-toca na memória do jogo.
+Plugin nativo (DLL x64, C++17) de **áudio** para Euro Truck Simulator 2 (e ATS): som de freio (ranger + saída de ar) e
+o **alarme sonoro da seta** (que vinha do Trailer Control). Tem um **painel dentro do jogo** (Dear ImGui sobre o
+DirectX 11) que mostra métricas ao vivo e ajusta o plugin, e o app `AirbrakeAudio.exe` (mesma tela em janela
+separada, usada como alternativa). Só lê telemetria pelo Telemetry SDK oficial (pedal, velocidade, luzes da seta,
+engate do reboque); nunca toca na memória do jogo. Direção do projeto: concentrar aqui os mods de áudio do Kelvin
+(o Trailer Control fica só com engate/desengate); o renome do repositório é uma etapa à parte.
 
 Repositório: https://github.com/khenrique99/ETS2---Airbrake-Audio
 
@@ -35,7 +37,7 @@ Projeto irmão (mesmo padrão de arquitetura, tela e releases): `ETS2---Trailer-
 `<tipo>(<escopo>): <resumo no imperativo, minúsculo, sem ponto>`
 
 Tipos: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `chore`.
-Escopos: `audio`, `brake`, `config`, `app`, `overlay`, `ipc`, `hotkeys`, `build`, `docs`.
+Escopos: `audio`, `brake`, `blinker`, `config`, `app`, `overlay`, `ipc`, `hotkeys`, `build`, `docs`.
 
 Betas (ex.: `2.2.0-beta-experimental`): a versão em `src/version.h` leva o sufixo; a tag é `v2.2.0-beta-experimental+ets2.1.62` **na `dev`**
 (a `main` continua na estável), com `scripts/build.ps1 -GameTag ETS2-1.62-beta` e
@@ -53,7 +55,7 @@ Betas (ex.: `2.2.0-beta-experimental`): a versão em `src/version.h` leva o sufi
 - Só o zip da pasta `plugins` vai na release.
 
 ### 1.5 Escopo e segurança
-- O plugin **só lê** telemetria e toca áudio. Nada de ler/escrever memória do jogo.
+- O plugin **só lê** telemetria (pedal, velocidade, lâmpadas da seta, engate do reboque) e toca áudio. Nada de ler/escrever memória do jogo.
 - Única exceção de "mexer em algo do processo": o painel dentro do jogo troca os ponteiros `Present`/`Present1` da
   vtable do `IDXGISwapChain` (no `dxgi.dll`) e subclassa a janela do jogo, só enquanto o painel existe. Nunca
   patch no `eurotrucks2.exe`, nunca ler/escrever memória do jogo. Desligado no **TruckersMP** (risco de banimento) e
@@ -131,6 +133,7 @@ reiniciando o jogo (a tela não mostra). O teste `testJsonAndModel` falha se a t
 src/
   plugin.cpp            scs_telemetry_init/shutdown; liga os componentes (Plugin alocado no heap)
   brake_sounds.*        máquina de estados do freio/saída de ar (puro)
+  blinker_alarm.*       alarme da seta: quando apitar + apito embutido (puro; fala com ISoundOutput; sem boost, volume = da voz)
   sound_output.h        ISoundOutput
   audio_engine.*        XAudio2 (implementa ISoundOutput)
   wav.*                 parser WAV + ganho com limitador suave
