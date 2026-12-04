@@ -10,6 +10,9 @@ namespace {
 
 constexpr unsigned kCtrlBit = 1u << 16, kShiftBit = 1u << 17, kAltBit = 1u << 18;
 
+// Um toque no teclado dura bem mais que isto; 25 ms nao perde nenhum e acorda menos.
+constexpr std::chrono::milliseconds kPollInterval{25};
+
 unsigned pack(const hotkey::Combo &c) {
     return c.vk | (c.ctrl ? kCtrlBit : 0) | (c.shift ? kShiftBit : 0) | (c.alt ? kAltBit : 0);
 }
@@ -51,18 +54,23 @@ void HotkeyListener::setCombo(const hotkey::Combo &combo) {
 }
 
 void HotkeyListener::run() {
-    using namespace std::chrono_literals;
     bool wasDown = false;
     while (running_) {
         const unsigned p = packed_.load();
         const int vk = static_cast<int>(p & 0xFFFF);
         const int twin = numpadTwin(static_cast<unsigned>(vk));
-        const bool modifiersMatch = down(VK_CONTROL) == ((p & kCtrlBit) != 0) &&
-                                    down(VK_SHIFT) == ((p & kShiftBit) != 0) && down(VK_MENU) == ((p & kAltBit) != 0);
-        const bool isDown = modifiersMatch && (down(vk) || (twin && down(twin))) && gameHasFocus();
+        // A tecla principal primeiro: quase sempre esta solta e, assim, o resto nem e consultado (cada uma
+        // destas chamadas e uma ida ao sistema, ~40 vezes por segundo pelo resto da sessao).
+        bool isDown = false;
+        if (down(vk) || (twin && down(twin))) {
+            const bool modifiersMatch = down(VK_CONTROL) == ((p & kCtrlBit) != 0) &&
+                                        down(VK_SHIFT) == ((p & kShiftBit) != 0) &&
+                                        down(VK_MENU) == ((p & kAltBit) != 0);
+            isDown = modifiersMatch && gameHasFocus();
+        }
         if (isDown && !wasDown && cb_) cb_();
         wasDown = isDown;
-        std::this_thread::sleep_for(15ms);
+        std::this_thread::sleep_for(kPollInterval);
     }
 }
 
