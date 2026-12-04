@@ -1,5 +1,5 @@
 #pragma once
-// Painel do Airbrake Audio desenhado DENTRO do jogo (DirectX 11 + Dear ImGui), como o do Trailer Control.
+// Painel do Trailer Sounds desenhado DENTRO do jogo (DirectX 11 + Dear ImGui), como o do Trailer Control.
 //
 // Como funciona:
 //  - Uma thread curta cria uma swap chain descartavel so para descobrir a vtable do IDXGISwapChain

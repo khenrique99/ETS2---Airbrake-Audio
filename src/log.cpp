@@ -15,7 +15,7 @@ void emit(scs_log_type_t type, const char *fmt, va_list args) {
     char body[1024];
     std::vsnprintf(body, sizeof(body), fmt, args);
     char line[1100];
-    std::snprintf(line, sizeof(line), "[AirbrakeAudio] %s", body);
+    std::snprintf(line, sizeof(line), "[TrailerSounds] %s", body);
 
     // O logger do jogo nao e garantido thread-safe; as threads do plugin tambem logam.
     std::lock_guard<std::mutex> lock(g_mutex);

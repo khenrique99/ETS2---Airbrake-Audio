@@ -268,7 +268,7 @@ std::string valueText(const Row &r, double value) {
 }
 
 void setTab(Context &ctx, int tab) {
-    ctx.prefs.tab = ((tab % 3) + 3) % 3;
+    ctx.prefs.tab = ((tab % app::kTabCount) + app::kTabCount) % app::kTabCount;
     ctx.prefs.save();
     ctx.selected = 0;
     ctx.dragging.clear();
@@ -317,7 +317,7 @@ void handleKeys(PanelHost &host, Context &ctx, const PanelSnapshot &st) {
 
 void paintHeader(const Painter &p, const Context &ctx, const Rect &r, const PanelSnapshot &st) {
     fillRound(p, Rect{r.x, r.y, r.w, p.S(56)}, p.S(10), kHeader, ImDrawFlags_RoundCornersTop);
-    text(p, p.f.title, "Airbrake Audio", Rect{r.x + p.S(20), r.y, p.S(180), p.S(56)}, kWhite);
+    text(p, p.f.title, "Trailer Sounds", Rect{r.x + p.S(20), r.y, p.S(180), p.S(56)}, kWhite);
     text(p, p.f.tiny, tx(ctx, Txt::ReturnToGame) + ipc::narrow(hotkey::pretty(st.config.hotkey)),
          Rect{r.x + p.S(196), r.y, r.w - p.S(430), p.S(56)}, kGray);
     const bool paused = st.paused;
@@ -382,10 +382,9 @@ void paintSettings(const Painter &p, PanelHost &host, Context &ctx, const Rect &
     text(p, p.f.bold, tx(ctx, Txt::Settings), Rect{card.x + p.S(20), top, p.S(110), p.S(32)}, kText);
 
     float x = card.x + p.S(130);
-    for (Tab t : {Tab::Brake, Tab::Air, Tab::General}) {
-        const Txt label = t == Tab::Brake ? Txt::TabBrake : t == Tab::Air ? Txt::TabAir : Txt::TabGeneral;
+    for (Tab t : {Tab::Brake, Tab::Air, Tab::General, Tab::Blinker}) {
         bool clicked = false;
-        x += tabPill(p, kHitTab + static_cast<int>(t), Rect{x, top, 0, p.S(32)}, tx(ctx, label),
+        x += tabPill(p, kHitTab + static_cast<int>(t), Rect{x, top, 0, p.S(32)}, tx(ctx, tabLabel(t)),
                      static_cast<int>(t) == ctx.prefs.tab, &clicked) + p.S(4);
         if (clicked) setTab(ctx, static_cast<int>(t));
     }
@@ -498,7 +497,7 @@ void paintFooter(const Painter &p, Context &ctx, const Rect &r, const PanelSnaps
         ctx.prefs.save();
     }
 
-    const std::string left = std::string("plugin " AIRBRAKE_AUDIO_VERSION "  \xC2\xB7  ") +
+    const std::string left = std::string("plugin " TRAILER_SOUNDS_VERSION "  \xC2\xB7  ") +
                              tx(ctx, st.unsaved ? Txt::Unsaved : Txt::AllSaved);
     const float w = x - r.x - p.S(12);
     text(p, st.unsaved ? p.f.bold : p.f.regular, left, Rect{r.x, r.y + p.S(4), w, p.S(22)},
@@ -571,7 +570,7 @@ void draw(const PanelSnapshot &st, PanelHost &host, Context &ctx, const Fonts &f
                                    ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
                                    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoNav;
     ImGui::SetNextWindowFocus();
-    ImGui::Begin("##airbrake_audio", nullptr, flags);
+    ImGui::Begin("##trailer_sounds", nullptr, flags);
     ImGui::PushFont(fonts.regular);
 
     Painter p{ImGui::GetWindowDrawList(), fonts, scale};

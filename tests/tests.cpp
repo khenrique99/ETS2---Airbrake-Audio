@@ -1,9 +1,11 @@
 // Testes que rodam sem o jogo: WAV, configuracao, logica do freio, protocolo, atalho e modelo do app.
 // Uso: ctest -C Release  (ou rodar aa_tests.exe direto)
+#include "blinker_alarm.h"
 #include "brake_sounds.h"
 #include "command_inbox.h"
 #include "config.h"
 #include "json.h"
+#include "legacy_install.h"
 #include "model.h"
 #include "settings_commands.h"
 #include "shared/hotkey_combo.h"
@@ -13,8 +15,10 @@
 #include "texts.h"
 #include "wav.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -43,6 +47,14 @@ struct FakeOutput final : aa::ISoundOutput {
     float volume[aa::kBrakeLevels] = {};
     float brakeVolume = 0, airVolume = 0, lastBoost = -1; // brakeVolume: ultimo volume definido
     float airLen = 2.0f;
+    int blinkerPlays = 0, blinkerStops = 0;
+    float blinkerVolume = 0;
+
+    void blinkerPlay(float v) override {
+        ++blinkerPlays;
+        blinkerVolume = v;
+    }
+    void blinkerStop() override { ++blinkerStops; }
 
     static int idx(aa::BrakeLevel l) { return static_cast<int>(l); }
     void brakeStart(aa::BrakeLevel l) override {
@@ -135,6 +147,22 @@ void testConfig() {
     CHECK(c.brakeLowFile == L"baixo.wav" && approx(c.brakeHighFrom, 0.8));
     c = aa::configFromIni("[brake]\nhigh_from=7\n");
     CHECK(approx(c.brakeHighFrom, 1.0)); // limitado
+
+    // alarme da seta: ligado a 60% com o apito embutido; volume 0 desliga; arquivo proprio opcional
+    CHECK(approx(d.blinkerVolume, 0.6) && d.blinkerFile.empty());
+    c = aa::configFromIni("[blinker]\nvolume=0.25\nfile=meu_apito.wav\n");
+    CHECK(approx(c.blinkerVolume, 0.25) && c.blinkerFile == L"meu_apito.wav");
+    CHECK(approx(aa::configFromIni("[blinker]\nvolume=0\n").blinkerVolume, 0.0));
+    CHECK(approx(aa::configFromIni("[blinker]\nvolume=5\n").blinkerVolume, 1.0)); // limitado
+    CHECK(approx(aa::configFromIni("[blinker]\nvolume=abc\n").blinkerVolume, 0.6)); // lixo -> padrao
+    CHECK(aa::findField("blinker.volume") != nullptr);
+    {
+        aa::Config blinkerCfg;
+        blinkerCfg.blinkerVolume = 0.3f;
+        const aa::Config back = aa::configFromIni(aa::applyConfigToIni("", blinkerCfg));
+        CHECK(approx(back.blinkerVolume, 0.3));
+    }
+
     c = aa::configFromIni("[brake]\nfile=meu.wav ; comentario\nfade_in_ms=abc\n[ui]\nweb_ui=off\nhotkey=Minus\n");
     CHECK(approx(c.fadeInMs, 60.0));                 // lixo -> padrao
     CHECK(!c.appEnabled);                          // nome da 1.x
@@ -143,7 +171,7 @@ void testConfig() {
     c = aa::configFromIni("[ui]\nhotkey=banana\n");
     CHECK(c.hotkey == "CTRL+PLUS");                // invalido -> padrao
 
-    // painel: dentro do jogo por padrao; "external" (ou "externo") volta para o AirbrakeAudio.exe
+    // painel: dentro do jogo por padrao; "external" (ou "externo") volta para o TrailerSounds.exe
     CHECK(d.inGamePanel && aa::configFromIni("").inGamePanel);
     CHECK(aa::configFromIni("[ui]\nmode=game\n").inGamePanel);
     CHECK(!aa::configFromIni("[ui]\nmode=external\n").inGamePanel);
@@ -363,6 +391,119 @@ void testBrakeSounds() {
     }
 }
 
+void testBlinkerAlarm() {
+    using aa::BlinkerAction;
+    using aa::decideBlinkerAction;
+    // (estava, lampada, ligado, reboque)
+    CHECK(decideBlinkerAction(false, true, true, true) == BlinkerAction::Play);
+    CHECK(decideBlinkerAction(true, true, true, true) == BlinkerAction::None);    // ja tocou
+    CHECK(decideBlinkerAction(true, false, true, true) == BlinkerAction::Stop);   // luz apagou
+    CHECK(decideBlinkerAction(false, false, true, true) == BlinkerAction::None);
+    CHECK(decideBlinkerAction(false, true, false, true) == BlinkerAction::None);  // desligado
+    CHECK(decideBlinkerAction(true, true, false, true) == BlinkerAction::Stop);   // desligou tocando
+    CHECK(decideBlinkerAction(false, true, true, false) == BlinkerAction::None);  // sem reboque
+    CHECK(decideBlinkerAction(true, true, true, false) == BlinkerAction::Stop);   // soltou o reboque
+
+    // apito embutido: mono 16 bits, ~0,35 s, nunca estoura e tem som de verdade
+    const aa::Wav beep = aa::makeBlinkerBeep();
+    CHECK(beep.format.nChannels == 1 && beep.format.wBitsPerSample == 16 && beep.format.nSamplesPerSec == 44100);
+    CHECK(beep.frames == beep.samples.size() && approx(beep.seconds(), 0.35, 0.005));
+    int peak = 0;
+    for (int16_t s : beep.samples) peak = std::max(peak, std::abs(static_cast<int>(s)));
+    CHECK(peak > 3000 && peak < 32767);
+    CHECK(beep.samples.front() == 0 && std::abs(beep.samples.back()) < 2000); // fade: sem estalo
+
+    // acendidas da lampada -> um apito cada; apagou -> para
+    {
+        FakeOutput out;
+        aa::Config cfg;
+        aa::BlinkerAlarm b(out, cfg);
+        double now = 0;
+        auto step = [&](bool left, bool right, bool coupled) { b.update(left, right, coupled, now += 0.016); };
+
+        step(false, false, true);
+        CHECK(out.blinkerPlays == 0);
+        step(true, false, true); // acendeu
+        CHECK(out.blinkerPlays == 1 && approx(out.blinkerVolume, cfg.blinkerVolume));
+        step(true, false, true);
+        CHECK(out.blinkerPlays == 1);
+        step(false, false, true); // apagou
+        CHECK(out.blinkerStops == 1);
+        step(false, true, true); // pisca da direita tambem toca
+        CHECK(out.blinkerPlays == 2);
+        step(true, true, true); // pisca-alerta: as duas, continua a mesma acendida
+        CHECK(out.blinkerPlays == 2);
+        step(false, false, true);
+        step(true, true, true);
+        CHECK(out.blinkerPlays == 3);
+
+        // soltou o reboque com a luz acesa: para e nao volta a tocar
+        step(true, true, false);
+        CHECK(out.blinkerStops == 3 && out.blinkerPlays == 3);
+        step(false, false, false);
+        step(true, true, false);
+        CHECK(out.blinkerPlays == 3);
+
+        // pausa silencia
+        step(false, false, true);
+        step(true, false, true);
+        CHECK(out.blinkerPlays == 4);
+        const int stops = out.blinkerStops;
+        b.stopAll();
+        CHECK(out.blinkerStops == stops + 1);
+    }
+    // volume 0 = desligado
+    {
+        FakeOutput out;
+        aa::Config cfg;
+        cfg.blinkerVolume = 0.0f;
+        aa::BlinkerAlarm b(out, cfg);
+        b.update(true, false, true, 0.016);
+        CHECK(!b.enabled() && out.blinkerPlays == 0);
+    }
+    // mexer no volume pela tela toca uma previa (uma por apito); na partida nao toca
+    {
+        FakeOutput out;
+        aa::Config cfg;
+        aa::BlinkerAlarm b(out, cfg);
+        double now = 0;
+        aa::Config loud = cfg;
+        loud.blinkerVolume = 0.9f;
+        b.reset(loud);
+        b.update(false, false, true, now += 0.016);
+        CHECK(out.blinkerPlays == 0); // carregou do .ini: sem previa
+
+        aa::Config louder = loud;
+        louder.blinkerVolume = 1.0f;
+        b.applyConfig(louder);
+        b.update(false, false, false, now += 0.5); // a previa nao depende do reboque
+        CHECK(out.blinkerPlays == 1 && approx(out.blinkerVolume, 1.0));
+        b.update(false, false, false, now += 0.01);
+        CHECK(out.blinkerPlays == 1); // so uma
+
+        aa::Config mid = louder;
+        mid.blinkerVolume = 0.8f;
+        b.applyConfig(mid);
+        b.update(false, false, false, now += 0.01); // logo depois da anterior: espera o apito terminar
+        CHECK(out.blinkerPlays == 1);
+        b.update(false, false, false, now += 0.5);
+        CHECK(out.blinkerPlays == 2 && approx(out.blinkerVolume, 0.8));
+
+        aa::Config other = mid;
+        other.volMax = 0.5f; // outro ajuste: sem previa
+        b.applyConfig(other);
+        b.update(false, false, false, now += 0.5);
+        CHECK(out.blinkerPlays == 2);
+
+        aa::Config off = other;
+        off.blinkerVolume = 0.0f; // foi a zero: cala e nao toca previa
+        const int stops = out.blinkerStops;
+        b.applyConfig(off);
+        b.update(false, false, false, now += 0.5);
+        CHECK(out.blinkerPlays == 2 && out.blinkerStops == stops + 1);
+    }
+}
+
 void testCommands() {
     aa::Command c;
     CHECK(aa::parseCommandLine("17 definir brake.volume_max 0.8", c) && c.seq == 17 && c.action == "definir" &&
@@ -473,6 +614,29 @@ void testJsonAndModel() {
     CHECK(!d.unsaved);
 }
 
+// Quem vem do Airbrake Audio (airbrake_audio.ini) leva os ajustes para o trailer_sounds.ini, uma vez so.
+void testLegacyMigration() {
+    const std::string fresh = "; novo\n[brake]\n; nota\nvolume_max=1.00\nfile=brake_loop.wav\n[ui]\nhotkey=CTRL+PLUS\n";
+    const std::string old = "[brake]\nvolume_max=0.5\nfile=meu_freio.wav\n[air_release]\nvolume=0.3\n[ui]\nweb_ui=off\n"
+                            "hotkey=CTRL+F9\n";
+    const std::string migrated = aa::legacy::migrateIni(fresh, old);
+    CHECK(!migrated.empty());
+    CHECK(migrated.find("; novo") != std::string::npos && migrated.find("; nota") != std::string::npos); // comentarios
+    const aa::Config c = aa::configFromIni(migrated);
+    CHECK(approx(c.volMax, 0.5) && approx(c.airVolume, 0.3));
+    CHECK(c.brakeFile == L"meu_freio.wav" && c.hotkey == "CTRL+F9" && !c.appEnabled); // texto e nome da 1.x
+    CHECK(approx(c.blinkerVolume, 0.6)); // o antigo nao tinha seta: fica o padrao
+    CHECK(aa::ini::get(migrated, "meta", "migrated_from") == "airbrake_audio");
+
+    // so uma vez: depois do marcador, o .ini novo manda (o usuario pode ter mudado de novo)
+    CHECK(aa::legacy::migrateIni(migrated, old).empty());
+    CHECK(aa::legacy::migrateIni(fresh, "").empty()); // sem .ini antigo: nada a fazer
+    // antigo com seta (versao que ja tinha [blinker]) tambem vem
+    const std::string withBlinker = aa::legacy::migrateIni(fresh, "[blinker]\nvolume=0.2\nfile=apito.wav\n");
+    CHECK(approx(aa::configFromIni(withBlinker).blinkerVolume, 0.2) &&
+          aa::configFromIni(withBlinker).blinkerFile == L"apito.wav");
+}
+
 void testIni() {
     const std::string ini = "[a]\nx = 1 ; c\n";
     CHECK(aa::ini::get(ini, "a", "x") == "1");
@@ -488,8 +652,10 @@ int main() {
     testConfig();
     testHotkeys();
     testBrakeSounds();
+    testBlinkerAlarm();
     testCommands();
     testJsonAndModel();
+    testLegacyMigration();
     testIni();
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

@@ -42,7 +42,7 @@ std::string statusJson(const StatusInfo &info, unsigned long long timestampMs) {
     std::ostringstream j;
     j << "{\n";
     j << "  \"protocol\": " << ipc::kProtocolVersion << ",\n";
-    j << "  \"plugin_version\": \"" AIRBRAKE_AUDIO_VERSION "\",\n";
+    j << "  \"plugin_version\": \"" TRAILER_SOUNDS_VERSION "\",\n";
     j << "  \"timestamp_ms\": " << timestampMs << ",\n";
     j << "  \"paused\": " << b(info.paused) << ",\n";
     j << "  \"sounds_loaded\": " << b(info.soundsLoaded) << ",\n";

@@ -12,6 +12,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and the proje
 
 ## [Unreleased]
 
+### Renomeado / Renamed
+
+- **Airbrake Audio agora é Trailer Sounds**: o plugin deixou de ser só de freio e concentra os sons do Kelvin (freio, saída de ar, alarme da seta). Repositório `ETS2---Trailer-Sounds`; arquivos `trailer_sounds.dll`, `trailer_sounds.ini`, `TrailerSounds.exe`, pasta `trailer_sounds\` e `Documentos\ETS2TrailerSounds`; log `[TrailerSounds]`. Na primeira execução o plugin **copia os ajustes** do `airbrake_audio.ini` antigo (uma vez), acha WAV próprios na pasta `airbrake_audio\` e **se recusa a ligar** se o `airbrake_audio.dll` antigo ainda estiver na pasta `plugins` (os dois disputariam o atalho e o desvio do `Present`). Passos no README. A variável de teste passou a `TRAILER_SOUNDS_IPC_DIR`.
+  / **Airbrake Audio is now Trailer Sounds**: the plugin is no longer brake-only and gathers Kelvin's sounds (brake, air release, turn-signal alarm). Repository `ETS2---Trailer-Sounds`; files `trailer_sounds.dll`, `trailer_sounds.ini`, `TrailerSounds.exe`, `trailer_sounds\` folder and `Documents\ETS2TrailerSounds`; log tag `[TrailerSounds]`. On first run the plugin **copies the settings** from the old `airbrake_audio.ini` (once), finds custom WAVs in the `airbrake_audio\` folder, and **refuses to start** if the old `airbrake_audio.dll` is still in `plugins` (the two would fight over the shortcut and the `Present` detour). Steps in the README. The test variable is now `TRAILER_SOUNDS_IPC_DIR`.
+
+### Adicionado / Added
+
+- **Alarme sonoro da seta**, que vinha do Trailer Control: um apito a cada acendida da luz da seta ou do pisca-alerta enquanto houver reboque engatado. Agora usa o motor de áudio (XAudio2) do plugin: volume por voz e WAV próprio opcional (`[blinker] file`), em vez do `PlaySound` do Windows. Aba **Seta** no painel e no `TrailerSounds.exe`, com volume (`[blinker] volume`, **0 = desligado**) e uma prévia ao ajustar. Lê os canais `truck.light.lblinker`/`rblinker` e `trailer.0.connected` (com `trailer.connected` de reserva); sem eles, só o alarme deixa de tocar. Lógica testada sem o jogo; falta ouvir no ETS2.
+  / **Turn-signal sound alarm**, moved here from Trailer Control: one beep each time the turn-signal or hazard lamp lights while a trailer is coupled. It now uses the plugin's audio engine (XAudio2): per-voice volume and an optional custom WAV (`[blinker] file`), instead of Windows `PlaySound`. A **Turn signal** tab in the panel and in `TrailerSounds.exe`, with volume (`[blinker] volume`, **0 = off**) and a preview while adjusting. It reads the `truck.light.lblinker`/`rblinker` and `trailer.0.connected` channels (with `trailer.connected` as a fallback); without them, only the alarm stops playing. Logic tested without the game; not yet heard in ETS2.
+
+### Mudou / Changed
+
+- Quem usava `alarme_seta`/volume no `trailer_control.ini` precisa ajustar o `[blinker]` do `airbrake_audio.ini` (o padrão é ligado, 60%, como era no Trailer Control).
+  / If you used `alarme_seta`/volume in `trailer_control.ini`, set `[blinker]` in `airbrake_audio.ini` instead (default is on, 60%, as it was in Trailer Control).
+
 ### Corrigido / Fixed
 
 - **Painel dentro do jogo** (beta): o desenho do painel e o tratamento de teclado/mouse da janela do jogo agora capturam exceções C++ e falhas do Windows; em vez de derrubar o jogo, o painel desliga naquela sessão e o motivo vai para o `game.log.txt`. A inicialização do painel registra cada etapa no log, para diagnosticar o fechamento do jogo ao apertar o atalho.

@@ -1,5 +1,5 @@
 #pragma once
-// Preferencias do app e a janela de Configuracoes (atalho no jogo, gravado no airbrake_audio.ini).
+// Preferencias do app e a janela de Configuracoes (atalho no jogo, gravado no trailer_sounds.ini).
 #include "prefs.h"
 #include "texts.h"
 

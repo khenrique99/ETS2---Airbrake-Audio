@@ -116,8 +116,8 @@ void AppBridge::execute(const Command &cmd) {
     }
     if (outcome.saveRequested) {
         outcome.ok = saveConfig(iniPath_, snapshot);
-        outcome.message = outcome.ok ? "Ajustes salvos no airbrake_audio.ini."
-                                     : "Nao consegui gravar o airbrake_audio.ini (pasta protegida?).";
+        outcome.message = outcome.ok ? "Ajustes salvos no trailer_sounds.ini."
+                                     : "Nao consegui gravar o trailer_sounds.ini (pasta protegida?).";
         if (outcome.ok) {
             std::lock_guard<std::mutex> lock(mutex_);
             unsaved_ = false;

@@ -447,7 +447,7 @@ void **findSwapChainVtable() {
     WNDCLASSEXW wc{sizeof(wc)};
     wc.lpfnWndProc = DefWindowProcW;
     wc.hInstance = GetModuleHandleW(nullptr);
-    wc.lpszClassName = L"AirbrakeAudioDummyDx";
+    wc.lpszClassName = L"TrailerSoundsDummyDx";
     RegisterClassExW(&wc);
     HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"", WS_OVERLAPPED, 0, 0, 16, 16, nullptr, nullptr,
                                 wc.hInstance, nullptr);

@@ -27,17 +27,17 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 # Versao completa (pode ter sufixo de beta: 2.2.0-beta-experimental) para a tag; so a parte numerica no nome do zip.
-$full = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'AIRBRAKE_AUDIO_VERSION\s+"([^"]+)"')).Groups[1].Value
+$full = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'TRAILER_SOUNDS_VERSION\s+"([^"]+)"')).Groups[1].Value
 if (-not $full) { throw 'Versao nao encontrada em src\version.h' }
 $version = ([regex]::Match($full, '^\d+\.\d+\.\d+')).Value
 $tag = "v$full+ets2.$Game"
-$zip = "dist\AirbrakeAudio-v$version-ETS2-$Game$ZipSuffix-plugins.zip"
+$zip = "dist\TrailerSounds-v$version-ETS2-$Game$ZipSuffix-plugins.zip"
 if (-not (Test-Path $zip)) { throw "Zip nao encontrado: $zip. Rode scripts\build.ps1 -GameTag ETS2-$Game." }
 if (-not (Test-Path $NotesFile)) { throw "Notas nao encontradas: $NotesFile" }
 if ((git branch --show-current) -ne $Branch) { throw "Publique a release a partir da $Branch." }
 if (git status --porcelain) { throw 'Working tree com alteracoes.' }
 
-$args = @('release', 'create', $tag, $zip, '--title', ("Airbrake Audio v$full - ETS2 $Game.x" + $(if ($Prerelease) { ' (BETA de teste)' } else { '' })), '--notes-file', $NotesFile, '--target', $Branch)
+$args = @('release', 'create', $tag, $zip, '--title', ("Trailer Sounds v$full - ETS2 $Game.x" + $(if ($Prerelease) { ' (BETA de teste)' } else { '' })), '--notes-file', $NotesFile, '--target', $Branch)
 if ($Prerelease) { $args += '--prerelease' }
 gh @args
 if ($LASTEXITCODE -ne 0) { throw 'gh release create falhou' }
