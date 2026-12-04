@@ -7,7 +7,7 @@ A **sound** plugin for **Euro Truck Simulator 2** (and ATS) with an **in-game pa
 
 | | |
 |---|---|
-| **Version** | 2.2.0-beta-experimental (in-game panel beta; stable: 2.1.0) |
+| **Version** | 1.0.0 |
 | **Game** | ETS2 **1.62.x** (Steam, 64-bit); it only reads the pedal and speed through the Telemetry SDK |
 | **System** | Windows 10/11 64-bit |
 | **Mode** | single-player and multiplayer (it only plays local audio, it changes nothing in the game) |
@@ -16,7 +16,7 @@ A **sound** plugin for **Euro Truck Simulator 2** (and ATS) with an **in-game pa
 
 1. Download **`TrailerSounds-...-plugins.zip`** from the
    [Releases](https://github.com/khenrique99/ETS2---Trailer-Sounds/releases) page. The release name carries the game
-   version (`v2.0.0+ets2.1.62` = plugin 2.0.0 built for ETS2 1.62.x).
+   version (`v1.0.0+ets2.1.62.x` = plugin 1.0.0 built for ETS2 1.62.x).
 2. Extract it **into the game's `plugins` folder**:
    `...\steamapps\common\Euro Truck Simulator 2\bin\win_x64\plugins\` (create it if needed). You should get:
 
@@ -104,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
 
 It builds, runs the tests and writes the release zip to `dist\`. The name carries the plugin version (`src/version.h`)
-and the game version (`-GameTag ETS2-1.62`, the default). `-SkipTests` skips the tests.
+and the game version (`-GameTag ETS2-1.62.x`, the default). `-SkipTests` skips the tests.
 
 ### Tests (no game)
 

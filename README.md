@@ -8,7 +8,7 @@ quando ele é solto, e um **alarme sonoro da seta** (apito externo de carreta) q
 
 | | |
 |---|---|
-| **Versão** | 2.2.0-beta-experimental (beta do painel no jogo; estável: 2.1.0) |
+| **Versão** | 1.0.0 |
 | **Jogo** | ETS2 **1.62.x** (Steam, 64 bits); só lê pedal e velocidade pelo Telemetry SDK |
 | **Sistema** | Windows 10/11 64 bits |
 | **Modo** | single-player e multiplayer (só toca áudio local, não altera nada do jogo) |
@@ -17,7 +17,7 @@ quando ele é solto, e um **alarme sonoro da seta** (apito externo de carreta) q
 
 1. Baixe **`TrailerSounds-...-plugins.zip`** na página de
    [Releases](https://github.com/khenrique99/ETS2---Trailer-Sounds/releases). O nome da versão indica o jogo
-   (`v2.0.0+ets2.1.62` = plugin 2.0.0 feito para o ETS2 1.62.x).
+   (`v1.0.0+ets2.1.62.x` = plugin 1.0.0 feito para o ETS2 1.62.x).
 2. Extraia o conteúdo **dentro da pasta `plugins`** do jogo:
    `...\steamapps\common\Euro Truck Simulator 2\bin\win_x64\plugins\` (crie a pasta se não existir).
    Devem ficar lá:
@@ -104,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
 
 Compila, roda os testes e gera em `dist\` o zip da release. O nome leva a versão do plugin (`src/version.h`) e a do
-jogo (`-GameTag ETS2-1.62`, padrão). `-SkipTests` pula os testes.
+jogo (`-GameTag ETS2-1.62.x`, padrão). `-SkipTests` pula os testes.
 
 ### Testes (sem o jogo)
 

@@ -12,6 +12,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and the proje
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+> **Numeração reiniciada / Numbering restarted:** a primeira release pública do Trailer Sounds será a **1.0.0**
+> (tag `v1.0.0+ets2.1.62.x`). As releases e tags antigas (2.0.0 a 2.2.0-beta-experimental, ainda como Airbrake Audio) foram
+> apagadas do GitHub; as seções abaixo, de 0.0.1 a 2.2.0, ficam só como histórico de desenvolvimento.
+> / The first public Trailer Sounds release will be **1.0.0** (tag `v1.0.0+ets2.1.62.x`). The old releases and tags
+> (2.0.0 to 2.2.0-beta-experimental, still as Airbrake Audio) were deleted from GitHub; the sections below, from 0.0.1
+> to 2.2.0, are kept only as development history.
+
+### Padronizado / Standardized
+
+- **Padrão de release para o site**: tag `v<versão>+ets2.<jogo>` (jogo no formato `major.minor.x`, ex.: `1.62.x`, o `.x` é obrigatório), título `Trailer Sounds <versão> — ETS2 <jogo>`, um único `TrailerSounds-v<versão>-ETS2-<jogo>-plugins.zip`, status Atual/Experimental sem escrever na release (`-experimental` = pré-lançamento; Atual = estável mais nova, o GitHub tira o "Latest" da anterior) e corpo bilíngue com os blocos curtos `### Mudanças` / `### Changes` (modelo em `docs/release-notes-TEMPLATE.md`). `scripts/build.ps1` e `scripts/publish-release.ps1` conferem tudo antes de publicar; o zip de experimental leva a versão completa (`v1.1.0-experimental`), e `-ZipSuffix` deixou de existir.
+  / **Release standard for the website**: tag `v<version>+ets2.<game>` (game as `major.minor.x`, e.g. `1.62.x`, the `.x` is required), title `Trailer Sounds <version> — ETS2 <game>`, a single `TrailerSounds-v<version>-ETS2-<game>-plugins.zip`, status Current/Experimental never written in the release (`-experimental` = pre-release; Current = newest stable, GitHub removes "Latest" from the previous one), and a bilingual body with the short `### Mudanças` / `### Changes` blocks (template in `docs/release-notes-TEMPLATE.md`). `scripts/build.ps1` and `scripts/publish-release.ps1` check everything before publishing; the experimental zip carries the full version (`v1.1.0-experimental`), and `-ZipSuffix` is gone.
+
 ### Renomeado / Renamed
 
 - **Airbrake Audio agora é Trailer Sounds**: o plugin deixou de ser só de freio e concentra os sons do Kelvin (freio, saída de ar, alarme da seta). Repositório `ETS2---Trailer-Sounds`; arquivos `trailer_sounds.dll`, `trailer_sounds.ini`, `TrailerSounds.exe`, pasta `trailer_sounds\` e `Documentos\ETS2TrailerSounds`; log `[TrailerSounds]`. Na primeira execução o plugin **copia os ajustes** do `airbrake_audio.ini` antigo (uma vez), acha WAV próprios na pasta `airbrake_audio\` e **se recusa a ligar** se o `airbrake_audio.dll` antigo ainda estiver na pasta `plugins` (os dois disputariam o atalho e o desvio do `Present`). Passos no README. A variável de teste passou a `TRAILER_SOUNDS_IPC_DIR`.
@@ -112,7 +126,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and the proje
 - `build.bat` (substituído por `scripts/build.ps1`).
   / `build.bat` (replaced by `scripts/build.ps1`).
 
-## [1.0.0] - 2026-11-18
+## [Airbrake Audio 1.0.0 (histórico)] - 2026-11-18
 
 **Português:** primeira versão estável. Tela de configuração em HTML, aberta por uma tecla dentro do jogo (padrão: `-`).
 
@@ -172,5 +186,3 @@ validated in-game.
 - Sons padrão, script de build MSVC, projeto CMake e documentação em português/inglês.
   / Default sounds, MSVC build script, CMake project and Portuguese/English documentation.
 
-[2.1.0]: https://github.com/khenrique99/ETS2---Airbrake-Audio/releases/tag/v2.1.0%2Bets2.1.62
-[2.0.0]: https://github.com/khenrique99/ETS2---Airbrake-Audio/releases/tag/v2.0.0%2Bets2.1.62

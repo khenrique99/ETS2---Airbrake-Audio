@@ -3,11 +3,12 @@
     Compila plugin + app, roda os testes e gera o zip da release em dist\ (so os arquivos da pasta plugins).
 .DESCRIPTION
     Precisa do Visual Studio 2022 (ou Build Tools) com C++. Nao precisa baixar nenhum SDK.
-    Uso:  powershell -ExecutionPolicy Bypass -File scripts\build.ps1 [-SkipTests] [-GameTag ETS2-1.62]
-    GameTag vai no nome do arquivo: a versao do jogo para a qual a release foi feita.
-    A versao do plugin vem de src\version.h.
+    Uso:  powershell -ExecutionPolicy Bypass -File scripts\build.ps1 [-SkipTests] [-GameTag ETS2-1.62.x]
+    GameTag vai no nome do arquivo: a versao do jogo para a qual a release foi feita (major.minor + ".x", ex.: ETS2-1.62.x).
+    A versao do plugin vem de src\version.h (com o sufixo -experimental, se houver: 1.1.0-experimental).
+    Zip no padrao que o site le: TrailerSounds-v<versao>-<GameTag>-plugins.zip (um unico .zip por release).
 #>
-param([switch]$SkipTests, [string]$GameTag = 'ETS2-1.62')
+param([switch]$SkipTests, [string]$GameTag = 'ETS2-1.62.x')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -35,8 +36,9 @@ if (-not $SkipTests) {
 }
 
 # Versao a partir de src\version.h
-$version = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'TRAILER_SOUNDS_VERSION\s+"(\d+\.\d+\.\d+)')).Groups[1].Value # so a parte numerica (2.2.0-beta-experimental -> 2.2.0)
-if (-not $version) { throw 'Versao nao encontrada em src\version.h' }
+$version = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'TRAILER_SOUNDS_VERSION\s+"(\d+\.\d+\.\d+(?:-experimental)?)"')).Groups[1].Value # versao completa, com o sufixo -experimental se houver
+if (-not $version) { throw 'Versao nao encontrada (ou fora do padrao X.Y.Z ou X.Y.Z-experimental) em src\version.h' }
+if ($GameTag -notmatch '^ETS2-\d+\.\d+\.x$') { throw "GameTag fora do padrao (esperado ETS2-<major>.<minor>.x, ex.: ETS2-1.62.x): $GameTag" }
 $base = "TrailerSounds-v$version-$GameTag"
 $rel = "$root\build\Release"
 $dist = Join-Path $root 'dist'
