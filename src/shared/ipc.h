@@ -4,8 +4,9 @@
 //
 // Pasta: Documentos\ETS2TrailerSounds\  (a variavel TRAILER_SOUNDS_IPC_DIR troca a pasta; usada nos testes)
 //
-//   status.json  plugin -> app. Regravado pelo menos 1x por segundo (campo "timestamp_ms" =
-//                batimento) e a cada kLiveMs enquanto a janela do app existir. .tmp + troca atomica.
+//   status.json  plugin -> app. Gravado na partida do plugin, a cada comando e a cada kLiveMs enquanto a janela do
+//                app existir (campo "timestamp_ms" = batimento). Sem janela do app nao ha gravacao periodica:
+//                o plugin nota a janela abrir e publica na hora. .tmp + troca atomica.
 //
 //   command.txt  app -> plugin. Uma linha por comando:  <seq> <acao> [arg1] [arg2]
 //                O app grava em command.txt.tmp e troca atomicamente. O plugin "pega" o arquivo
@@ -39,9 +40,7 @@ constexpr const wchar_t *kOverlayTestEnv = L"TRAILER_SOUNDS_OVERLAY_TEST";
 constexpr const wchar_t *kStatusFile = L"status.json";
 constexpr const wchar_t *kCommandFile = L"command.txt";
 
-// Batimento: o plugin regrava status.json pelo menos a cada kHeartbeatMs...
-constexpr unsigned kHeartbeatMs = 1000;
-// ...e a cada kLiveMs com o app aberto (metricas ao vivo).
+// Com a janela do app aberta o plugin regrava status.json a cada kLiveMs (metricas ao vivo e batimento).
 constexpr unsigned kLiveMs = 100;
 // O app considera o jogo desconectado se o batimento ficar mais velho que isso.
 constexpr unsigned kStaleMs = 3500;

@@ -1,7 +1,8 @@
 #pragma once
 // Ponte entre o jogo e a tela (painel dentro do jogo ou TrailerSounds.exe), numa thread propria:
 //   - le command.txt (app externo) e os comandos do painel e aplica numa copia dos ajustes;
-//   - grava status.json (batimento de 1 s; 10x por segundo com o app aberto);
+//   - grava status.json na partida, a cada comando e 10x por segundo enquanto a janela do app existir
+//     (sem leitor nao ha gravacao: nada de escrever em Documentos o tempo todo);
 //   - chama o atalho (abre o painel / o app).
 // A thread do jogo nunca espera por ela: publica Metrics (atomicos) e pega os ajustes novos
 // com takePending().
@@ -31,8 +32,7 @@ struct Metrics {
 
 class AppBridge final : public PanelHost {
 public:
-    AppBridge(const Config &config, std::wstring iniPath, const Metrics &metrics, bool soundsLoaded,
-              std::string soundError);
+    AppBridge(const Config &config, std::wstring iniPath, const Metrics &metrics);
     AppBridge(const AppBridge &) = delete;
     AppBridge &operator=(const AppBridge &) = delete;
     ~AppBridge() override { stop(); }
@@ -41,8 +41,13 @@ public:
     void start(std::function<void()> onHotkey);
     void stop();
 
-    // Thread do jogo: true quando a tela mudou os ajustes desde a ultima chamada.
+    // Thread do jogo: true quando a tela mudou os ajustes desde a ultima chamada. hasPending() e a pergunta barata
+    // (um atomic), para nao montar uma Config a cada frame.
+    bool hasPending() const { return dirty_.load(std::memory_order_acquire); }
     bool takePending(Config &out);
+
+    // Qualquer thread: resultado do carregamento dos sons (que roda em segundo plano).
+    void setSoundStatus(bool loaded, const std::string &error);
 
     // PanelHost (qualquer thread)
     PanelSnapshot snapshot() const override;
@@ -50,19 +55,20 @@ public:
 
 private:
     void run();
-    void handleCommands();
+    bool handleCommands(); // true se havia comando (a resposta precisa ir para o status.json)
     void execute(const Command &cmd);
     void publish();
     void reloadHotkey();
+    void wake(); // tira a thread da espera (comando novo do painel, parada)
 
     const Metrics &metrics_;
     const std::wstring iniPath_;
-    const bool soundsLoaded_;
-    const std::string soundError_;
 
     mutable std::mutex mutex_; // protege tudo desta secao
     Config shown_;             // ajustes vistos pela tela; vao para o jogo via takePending
-    bool dirty_ = false;
+    std::atomic<bool> dirty_{false}; // escrito sob mutex_; lido sem lock por hasPending()
+    bool soundsLoaded_ = true;       // ate o carregamento terminar, a tela nao mostra erro
+    std::string soundError_;
     bool unsaved_ = false;
     bool lastOk_ = true;
     std::string lastResult_;
@@ -73,6 +79,7 @@ private:
     unsigned long long lastPublishMs_ = 0;
 
     HotkeyListener hotkeys_;
+    void *wakeEvent_ = nullptr; // HANDLE de um evento: submit() e stop() acordam a thread
     std::atomic<bool> running_{false};
     std::thread thread_;
 };

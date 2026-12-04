@@ -25,12 +25,17 @@ public:
     virtual float airSeconds() const = 0;
 
     // Alarme da seta: um apito por chamada (recomeca se ainda estiver tocando). Fora do ganho
-    // (setBoost): o volume e o da voz.
+    // (requestBoost): o volume e o da voz.
     virtual void blinkerPlay(float volume) = 0;
     virtual void blinkerStop() = 0;
 
-    // Recalcula o ganho dos sons. Todos os sons precisam estar parados.
-    virtual void setBoost(float gainDb) = 0;
+    // Ganho dos sons, em tres passos para a thread do jogo nunca esperar o recalculo (milhoes de amostras):
+    //   requestBoost  pede o ganho novo; retorna na hora e o calculo roda em outra thread
+    //   boostReady    true quando os sons recalculados ja estao prontos
+    //   commitBoost   passa a usar os sons novos. Todos os sons precisam estar parados.
+    virtual void requestBoost(float gainDb) = 0;
+    virtual bool boostReady() const = 0;
+    virtual void commitBoost() = 0;
 };
 
 } // namespace aa

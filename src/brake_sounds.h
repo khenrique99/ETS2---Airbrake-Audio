@@ -27,7 +27,8 @@ public:
     // Jogo voltou: evita um dt gigante no primeiro frame.
     void resume(double now) { lastTick_ = now; }
 
-    // Troca os ajustes. Mudar o ganho recalcula os sons, entao silencia antes.
+    // Troca os ajustes. Mudar o ganho pede o recalculo dos sons (em outra thread); quando ele termina, o update()
+    // silencia, troca os sons e o freio recomeca com o ganho novo.
     void applyConfig(const Config &config);
     const Config &config() const { return config_; }
 
@@ -40,6 +41,7 @@ private:
     struct Voice {
         bool running = false;
         float volume = 0.0f;
+        float sentVolume = 0.0f; // ultimo volume enviado ao audio (brakeStart deixa a voz em 0)
     };
 
     void updateTrigger(float pedal, double now);

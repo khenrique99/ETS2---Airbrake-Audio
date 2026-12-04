@@ -9,9 +9,18 @@ namespace {
 
 constexpr BrakeLevel kLevels[kBrakeLevels] = {BrakeLevel::Low, BrakeLevel::High};
 
+// Diferenca de volume abaixo da qual nao vale falar com o audio (inaudivel: ~0,02 dB perto do volume cheio).
+constexpr float kVolumeStep = 0.002f;
+
 } // namespace
 
 void BrakeSounds::update(float pedal, float speedKmh, double now) {
+    // O recalculo do ganho ja terminou em outra thread: troca os sons com tudo parado. Um pedal ainda
+    // apertado recomeca o loop logo abaixo, ja com o ganho novo.
+    if (out_.boostReady()) {
+        stopAll();
+        out_.commitBoost();
+    }
     if (!started_) {
         lastTick_ = now;
         started_ = true;
@@ -40,10 +49,8 @@ void BrakeSounds::stopAll() {
 void BrakeSounds::applyConfig(const Config &config) {
     const bool boostChanged = config.boostDb != config_.boostDb;
     config_ = config;
-    if (boostChanged) {
-        stopAll(); // as vozes leem os buffers que serao recalculados
-        out_.setBoost(config_.boostDb);
-    }
+    // Nao espera: o calculo roda em outra thread e a troca dos sons acontece no update() quando estiver pronto.
+    if (boostChanged) out_.requestBoost(config_.boostDb);
 }
 
 SoundState BrakeSounds::state() const {
@@ -99,6 +106,7 @@ void BrakeSounds::startVoice(BrakeLevel level) {
     out_.brakeStart(level);
     v.running = true;
     v.volume = 0.0f;
+    v.sentVolume = 0.0f;
 }
 
 // O volume do freio segue o pedal; os fades suavizam cada mudanca (e o cruzamento dos loops).
@@ -127,8 +135,11 @@ void BrakeSounds::updateVoice(BrakeLevel level, float target, float dt) {
     if (!active && v.volume <= 0.0005f) {
         out_.brakeStop(level);
         v = Voice{};
-    } else {
+    } else if (std::fabs(v.volume - v.sentVolume) >= kVolumeStep || (v.volume == target && v.volume != v.sentVolume)) {
+        // So manda ao audio quando mudou de verdade: cada chamada toma o lock do XAudio2, que a thread de mixagem
+        // pode estar segurando. O valor final (target) sempre chega, mesmo numa mudanca menor que o degrau.
         out_.brakeSetVolume(level, v.volume);
+        v.sentVolume = v.volume;
     }
 }
 

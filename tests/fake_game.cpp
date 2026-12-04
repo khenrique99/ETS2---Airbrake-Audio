@@ -195,6 +195,41 @@ void selftest(HMODULE dll) {
     CHECK(status["timestamp_ms"].asNumber(0) > 0);
     CHECK(status["fields"].size() > 10);
 
+    // Sem a janela do app nao ha gravacao periodica: o status.json fica como esta (nada de escrever em Documentos
+    // o tempo todo). Com a janela, o plugin nota e publica na hora.
+    const double firstStamp = status["timestamp_ms"].asNumber(0);
+    Sleep(1500);
+    aa::json::Value idle;
+    CHECK(readStatus(idle) && idle["timestamp_ms"].asNumber(0) == firstStamp);
+    {
+        WNDCLASSEXW wc{sizeof(wc)};
+        wc.lpfnWndProc = DefWindowProcW;
+        wc.hInstance = GetModuleHandleW(nullptr);
+        wc.lpszClassName = aa::ipc::kAppWindowClass;
+        RegisterClassExW(&wc);
+        HWND appWindow = CreateWindowExW(0, wc.lpszClassName, L"app falso", WS_POPUP, 0, 0, 10, 10, nullptr, nullptr,
+                                         wc.hInstance, nullptr);
+        CHECK(appWindow != nullptr);
+        bool published2 = false;
+        aa::json::Value live;
+        for (int i = 0; i < 40 && !published2; ++i) {
+            Sleep(50);
+            published2 = readStatus(live) && live["timestamp_ms"].asNumber(0) > firstStamp;
+        }
+        CHECK(published2);
+        // com a janela aberta ele segue atualizando (batimento rapido)
+        const double stamp = live["timestamp_ms"].asNumber(0);
+        Sleep(400);
+        CHECK(readStatus(live) && live["timestamp_ms"].asNumber(0) > stamp);
+        if (appWindow) DestroyWindow(appWindow);
+        UnregisterClassW(wc.lpszClassName, wc.hInstance);
+        Sleep(400); // o plugin percebe que a janela fechou e para
+        readStatus(live);
+        const double closedStamp = live["timestamp_ms"].asNumber(0);
+        Sleep(800);
+        CHECK(readStatus(live) && live["timestamp_ms"].asNumber(0) == closedStamp);
+    }
+
     // definir -> o plugin confirma e o valor volta no status
     sendCommand("definir brake.volume_max 0.5");
     CHECK(waitReply(g_seq, status));
@@ -251,6 +286,8 @@ void selftest(HMODULE dll) {
 
     shutdown();
     CHECK(g_log.find("[TrailerSounds]") != std::string::npos);
+    // Os sons carregam em segundo plano: no fim ja terminou (carregou, ou explicou por que nao)
+    CHECK(g_log.find("Sons carregados") != std::string::npos || g_log.find("Sem som") != std::string::npos);
 }
 
 // ---- teste do painel dentro do jogo: janela DX11 de verdade; abre com Ctrl + =, tira "foto" da tela,

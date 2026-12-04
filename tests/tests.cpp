@@ -41,7 +41,8 @@ bool approx(double a, double b, double eps = 1e-4) { return std::fabs(a - b) <= 
 // ---- saida de som falsa: registra as chamadas
 struct FakeOutput final : aa::ISoundOutput {
     // Totais (qualquer nivel) e por nivel do freio.
-    int brakeStarts = 0, brakeStops = 0, airPlays = 0, airStops = 0, boosts = 0;
+    int brakeStarts = 0, brakeStops = 0, airPlays = 0, airStops = 0, boosts = 0, commits = 0, volumeCalls = 0;
+    bool boostIsReady = false; // o teste liga isto para simular o fim do recalculo em outra thread
     int starts[aa::kBrakeLevels] = {}, stops[aa::kBrakeLevels] = {};
     bool playing[aa::kBrakeLevels] = {};
     float volume[aa::kBrakeLevels] = {};
@@ -64,6 +65,7 @@ struct FakeOutput final : aa::ISoundOutput {
         volume[idx(l)] = 0;
     }
     void brakeSetVolume(aa::BrakeLevel l, float v) override {
+        ++volumeCalls;
         brakeVolume = v;
         volume[idx(l)] = v;
     }
@@ -81,9 +83,14 @@ struct FakeOutput final : aa::ISoundOutput {
     void airSetVolume(float v) override { airVolume = v; }
     void airStop() override { ++airStops; }
     float airSeconds() const override { return airLen; }
-    void setBoost(float db) override {
+    void requestBoost(float db) override {
         ++boosts;
         lastBoost = db;
+    }
+    bool boostReady() const override { return boostIsReady; }
+    void commitBoost() override {
+        ++commits;
+        boostIsReady = false;
     }
 };
 
@@ -116,6 +123,44 @@ void testWav() {
     bad = w;
     bad.resize(44);                                      // fmt sem bloco data util
     CHECK(!aa::parseWav(bad, wav, err));
+
+    // Do arquivo: mesmo resultado que dos bytes (o carregador le o cabecalho e os dados direto, sem copia do arquivo)
+    {
+        wchar_t tmp[MAX_PATH];
+        GetTempPathW(MAX_PATH, tmp);
+        const std::wstring path = std::wstring(tmp) + L"aa_wav_test_" + std::to_wstring(GetCurrentProcessId()) + L".wav";
+        std::vector<uint8_t> withExtra = w;
+        // chunk "LIST" (tamanho impar, com byte de enchimento) antes do data: tem de ser pulado
+        const std::vector<uint8_t> list = {'L', 'I', 'S', 'T', 3, 0, 0, 0, 9, 9, 9, 0};
+        withExtra.insert(withExtra.begin() + 36, list.begin(), list.end());
+        for (const std::vector<uint8_t> *bytes : {&w, &withExtra}) {
+            HANDLE f = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+            CHECK(f != INVALID_HANDLE_VALUE);
+            if (f == INVALID_HANDLE_VALUE) return;
+            DWORD written = 0;
+            WriteFile(f, bytes->data(), static_cast<DWORD>(bytes->size()), &written, nullptr);
+            CloseHandle(f);
+            aa::Wav fromFile, fromBytes;
+            CHECK(aa::loadWavFile(path, fromFile, err) && aa::parseWav(*bytes, fromBytes, err));
+            CHECK(fromFile.frames == 4 && fromFile.samples == fromBytes.samples && fromFile.samples.size() == 4);
+            CHECK(fromFile.samples[3] == 4 && fromFile.format.nSamplesPerSec == 8000);
+        }
+        // truncado no meio dos dados: usa o que existe (como o parser de bytes)
+        std::vector<uint8_t> cut = w;
+        cut.resize(cut.size() - 2);
+        HANDLE f = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        CHECK(f != INVALID_HANDLE_VALUE);
+        DWORD written = 0;
+        if (f != INVALID_HANDLE_VALUE) {
+            WriteFile(f, cut.data(), static_cast<DWORD>(cut.size()), &written, nullptr);
+            CloseHandle(f);
+        }
+        aa::Wav fromFile, fromBytes;
+        CHECK(aa::loadWavFile(path, fromFile, err) && aa::parseWav(cut, fromBytes, err));
+        CHECK(fromFile.samples == fromBytes.samples);
+        DeleteFileW(path.c_str());
+        CHECK(!aa::loadWavFile(path, fromFile, err)); // arquivo inexistente
+    }
 
     // ganho: abaixo do joelho passa direto em 0 dB; com ganho alto nunca passa de 32767
     std::vector<int16_t> a = {1000, -1000, 32767, -32768};
@@ -376,18 +421,54 @@ void testBrakeSounds() {
         s.stopAll();
         CHECK(out.brakeStops >= 1 && s.state() == aa::SoundState::None);
     }
-    // Mudar o ganho silencia e recalcula; mudar outro ajuste nao
+    // Mudar o ganho pede o recalculo sem parar nada; so quando ele termina o update() silencia, troca e recomeca
     {
         FakeOutput out;
         aa::Config cfg;
         aa::BrakeSounds s(out, cfg);
+        double now = 0;
         aa::Config other = cfg;
         other.volMax = 0.7f;
         s.applyConfig(other);
-        CHECK(out.boosts == 0);
+        CHECK(out.boosts == 0);                        // outro ajuste nao mexe no ganho
+        run(s, 1.0f, 50.0f, now, 0.3);                 // freando
+        CHECK(out.brakeStarts == 1);
+
         other.boostDb = 12.0f;
         s.applyConfig(other);
-        CHECK(out.boosts == 1 && approx(out.lastBoost, 12.0) && out.brakeStops >= 1);
+        CHECK(out.boosts == 1 && approx(out.lastBoost, 12.0));
+        CHECK(out.brakeStops == 0 && out.commits == 0); // pedir nao corta o som nem troca nada
+        run(s, 1.0f, 50.0f, now, 0.3);
+        CHECK(out.brakeStops == 0 && out.commits == 0); // calculo ainda em andamento: o freio segue tocando
+
+        out.boostIsReady = true;                       // o calculo terminou
+        run(s, 1.0f, 50.0f, now, 0.016);
+        CHECK(out.commits == 1 && out.brakeStops >= 1); // parou os loops, trocou os sons...
+        CHECK(out.brakeStarts == 2 && out.playing[1]);  // ...e o pedal apertado recomecou o loop alto
+        run(s, 1.0f, 50.0f, now, 0.3);
+        CHECK(out.commits == 1);                       // uma troca so
+    }
+    // Volume so vai ao audio quando muda: pedal parado nao gera chamada por frame
+    {
+        FakeOutput out;
+        aa::Config cfg;
+        aa::BrakeSounds s(out, cfg);
+        double now = 0;
+        run(s, 0.5f, 50.0f, now, 1.0);                 // sobe o fade e estabiliza
+        const int settled = out.volumeCalls;
+        CHECK(settled >= 1 && approx(out.brakeVolume, cfg.volMin + (cfg.volMax - cfg.volMin) * 0.5f, 1e-4));
+        run(s, 0.5f, 50.0f, now, 2.0);                 // dois segundos com o pedal parado
+        CHECK(out.volumeCalls == settled);
+
+        run(s, 0.8f, 50.0f, now, 1.0);                 // pedal mexeu: volta a enviar e o valor final chega exato
+        CHECK(out.volumeCalls > settled);
+        CHECK(approx(out.vol(aa::BrakeLevel::High), cfg.volMin + (cfg.volMax - cfg.volMin) * 0.8f, 1e-4));
+
+        // um passo minusculo do pedal (menor que o degrau) gera no maximo uma chamada e o valor final chega
+        const int before = out.volumeCalls;
+        run(s, 0.8005f, 50.0f, now, 0.5);
+        CHECK(out.volumeCalls <= before + 1);
+        CHECK(approx(out.vol(aa::BrakeLevel::High), cfg.volMin + (cfg.volMax - cfg.volMin) * 0.8005f, 0.002));
     }
 }
 
