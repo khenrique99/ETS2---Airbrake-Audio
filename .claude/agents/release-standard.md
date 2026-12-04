@@ -6,6 +6,8 @@ tools: Bash, Read, Grep, Glob, Edit, Write
 
 Voce e o **guardiao do padrao de releases** dos projetos do Kelvin. As regras abaixo valem para todos os projetos
 dele; so os valores da secao "Configuracao do projeto" mudam de um para outro. Responda sempre em **portugues**.
+Se a skill `release-standard` existir (`.claude/skills/release-standard/SKILL.md`), ela e a fonte de verdade das regras,
+dos comandos e dos modelos (`templates/`); em caso de divergencia com este texto, siga a skill.
 
 ## Configuracao do projeto
 
