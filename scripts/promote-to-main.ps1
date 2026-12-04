@@ -5,6 +5,8 @@
 .DESCRIPTION
   CLAUDE.md e a pasta .claude/ existem somente na dev. Este script faz o merge
   dev -> main, remove esses arquivos do resultado e cria o commit de merge.
+  No fim faz na dev um merge "ours" da main (sem mudar arquivos) para as duas ficarem sincronizadas;
+  com -Push envia main, a tag (se houver) e a dev.
   Com -Version cria a tag v<versao>+ets2.<jogo> (mesmo padrao do Trailer Control; sem tag simples vX.Y.Z).
 
 .EXAMPLE
@@ -55,4 +57,11 @@ if ($Push) {
 }
 
 Invoke-Git checkout dev
-Write-Host 'main atualizada (sem arquivos do Claude). Voltou para a dev.'
+Invoke-Git pull --ff-only origin dev
+
+# Registra na dev o commit de merge que so existe na main. A estrategia "ours" nao altera nenhum
+# arquivo (CLAUDE.md e .claude/ continuam na dev); so evita a main aparecer "a frente" da dev.
+Invoke-Git merge -s ours --no-ff main -m 'chore: sync main into dev'
+if ($Push) { Invoke-Git push origin dev }
+
+Write-Host 'main atualizada (sem arquivos do Claude) e dev sincronizada. Voltou para a dev.'
