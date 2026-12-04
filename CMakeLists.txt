@@ -8,6 +8,9 @@ project(trailer_sounds VERSION ${AA_VERSION} LANGUAGES CXX RC)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Otimizacao entre arquivos (/GL + /LTCG no MSVC) so no Release: codigo menor e um pouco mais rapido
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+
 # Runtime estatico: o usuario nao precisa instalar o VC++ Redistributable
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
