@@ -40,6 +40,16 @@ Record each result and paste it in the PR. Game: ETS2 1.62.x, Steam, 64-bit.
 | 24 | With the panel open, brake and listen while changing "Maximum volume" and "High-temperature sound from" | The sound changes live; the panel shows pedal, speed and the sound playing | |
 | 25 | **EN/PT** button in the panel; close and reopen | The language is remembered (it also applies to `AirbrakeAudio.exe`) | |
 | 26 | `mode = external` under `[ui]` in the `.ini`; restart and press **Ctrl + =** | The separate `AirbrakeAudio.exe` window opens, as before | |
+| 27 | With a trailer coupled, turn on the turn signal (and the hazards) | One beep each time the lamp lights; turning the signal off stops it | |
+| 28 | With no trailer coupled, turn on the turn signal | No beep | |
+| 29 | With the signal on, uncouple the trailer | The beep stops at once | |
+| 30 | Panel open, **Turn signal** tab: drag the volume | A preview plays (one beep at a time); the alarm changes volume; **0** = silent | |
+| 31 | Pause with the signal on and the trailer coupled | Silence at once; on resume it beeps again on the next lamp-on | |
+| 32 | Put a short WAV in `[blinker] file=` and restart | Your sound plays; with a missing file, `game.log.txt` warns and the built-in beep plays | |
+| 33 | With Trailer Control installed too | The beep plays **once** per lamp-on (Trailer Control no longer has the alarm) | |
+
+> **Turn-signal alarm:** the logic (when to beep, preview, settings) was tested without the game; the channel names
+> (`truck.light.lblinker`/`rblinker`, `trailer.0.connected`) and the sound in-game have **not been heard in ETS2** yet.
 
 > **In-game panel (beta):** it was only tested with a "fake game" on DirectX 11 (`fake_game --overlay`), not in ETS2.
 > If the game crashes when the panel opens, or the mouse/keyboard behave strangely, note what happened, send

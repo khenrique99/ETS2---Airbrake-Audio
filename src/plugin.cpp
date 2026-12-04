@@ -6,10 +6,12 @@
 //
 // Aqui ficam so as entradas do SDK e a ligacao entre os componentes:
 //   BrakeSounds (logica)  ->  AudioEngine (XAudio2)
+//   BlinkerAlarm (logica) ->  AudioEngine (alarme sonoro da seta)
 //   AppBridge (thread)    <->  painel dentro do jogo (Overlay) ou AirbrakeAudio.exe (status.json / command.txt)
 #include "app_bridge.h"
 #include "app_launcher.h"
 #include "audio_engine.h"
+#include "blinker_alarm.h"
 #include "brake_sounds.h"
 #include "config.h"
 #include "log.h"
@@ -32,6 +34,7 @@ struct Plugin {
     Config config;
     AudioEngine audio;
     BrakeSounds sounds{audio, config};
+    BlinkerAlarm blinker{audio, config};
     Metrics metrics;
     std::unique_ptr<AppBridge> bridge;
     bool comInitialized = false;
@@ -40,6 +43,9 @@ struct Plugin {
     // Valores dos canais (escritos pelo jogo antes do frame_end).
     float pedal = 0.0f;   // 0..1
     float speedMs = 0.0f; // m/s
+    bool leftLamp = false;       // lampada da seta (pisca), nao a alavanca
+    bool rightLamp = false;
+    bool trailerCoupled = false; // primeiro reboque engatado
 };
 
 // Atalho (thread do teclado): abre/fecha o painel dentro do jogo; se ele nao estiver disponivel
@@ -74,18 +80,28 @@ void publishMetrics(Plugin &p, double now, float speedKmh) {
 
 void onFrameEnd(Plugin &p) {
     Config updated;
-    if (p.bridge && p.bridge->takePending(updated)) p.sounds.applyConfig(updated);
+    if (p.bridge && p.bridge->takePending(updated)) {
+        p.sounds.applyConfig(updated);
+        p.blinker.applyConfig(updated);
+    }
     if (p.paused) return;
 
     const double now = nowSeconds();
     const float speedKmh = std::fabs(p.speedMs) * 3.6f;
     p.sounds.update(p.pedal, speedKmh, now);
+    p.blinker.update(p.leftLamp, p.rightLamp, p.trailerCoupled, now);
     publishMetrics(p, now, speedKmh);
 }
 
 void onChannel(const scs_string_t, const scs_u32_t, const scs_value_t *value, const scs_context_t context) {
     auto *destination = static_cast<float *>(context);
     if (destination) *destination = (value && value->type == SCS_VALUE_TYPE_float) ? value->value_float : 0.0f;
+}
+
+// Canais booleanos (lampadas da seta, reboque engatado). Sem valor (ex.: sem reboque) = falso.
+void onBoolChannel(const scs_string_t, const scs_u32_t, const scs_value_t *value, const scs_context_t context) {
+    auto *destination = static_cast<bool *>(context);
+    if (destination) *destination = value && value->type == SCS_VALUE_TYPE_bool && value->value_bool != 0;
 }
 
 void onEvent(const scs_event_t event, const void *, const scs_context_t) {
@@ -97,6 +113,7 @@ void onEvent(const scs_event_t event, const void *, const scs_context_t) {
         p.paused = true;
         p.metrics.paused = true;
         p.sounds.stopAll();
+        p.blinker.stopAll();
         break;
     case SCS_TELEMETRY_EVENT_started:
         p.paused = false;
@@ -107,8 +124,27 @@ void onEvent(const scs_event_t event, const void *, const scs_context_t) {
     }
 }
 
+// Seta e engate sao so um enfeite (o alarme): se o jogo nao tiver o canal, o freio segue funcionando.
+void registerBlinkerChannels(const scs_telemetry_init_params_v100_t &params, Plugin &p) {
+    const scs_u32_t onChange = SCS_TELEMETRY_CHANNEL_FLAG_none;
+    const scs_u32_t withEmpty = SCS_TELEMETRY_CHANNEL_FLAG_no_value; // chama tambem sem reboque
+    auto reg = [&](const char *name, scs_u32_t flags, bool *destination) {
+        return params.register_for_channel(name, SCS_U32_NIL, SCS_VALUE_TYPE_bool, flags, onBoolChannel,
+                                           destination) == SCS_RESULT_ok;
+    };
+    if (!reg(SCS_TELEMETRY_TRUCK_CHANNEL_light_lblinker, onChange, &p.leftLamp) ||
+        !reg(SCS_TELEMETRY_TRUCK_CHANNEL_light_rblinker, onChange, &p.rightLamp)) {
+        log::warn("Sem os canais da seta: o alarme sonoro da seta nao vai tocar.");
+    }
+    if (!reg(SCS_TELEMETRY_TRAILER0_CHANNEL_connected, withEmpty, &p.trailerCoupled) &&
+        !reg(SCS_TELEMETRY_TRAILER_CHANNEL_connected, withEmpty, &p.trailerCoupled)) {
+        log::warn("Sem o canal de engate do reboque: o alarme sonoro da seta nao vai tocar.");
+    }
+}
+
 bool registerTelemetry(const scs_telemetry_init_params_v100_t &params, Plugin &p) {
     const scs_u32_t flags = SCS_TELEMETRY_CHANNEL_FLAG_each_frame | SCS_TELEMETRY_CHANNEL_FLAG_no_value;
+    registerBlinkerChannels(params, p);
     return params.register_for_event(SCS_TELEMETRY_EVENT_frame_end, onEvent, nullptr) == SCS_RESULT_ok &&
            params.register_for_event(SCS_TELEMETRY_EVENT_paused, onEvent, nullptr) == SCS_RESULT_ok &&
            params.register_for_event(SCS_TELEMETRY_EVENT_started, onEvent, nullptr) == SCS_RESULT_ok &&
@@ -125,6 +161,7 @@ void destroyPlugin() {
     Overlay::instance().shutdown(); // antes da ponte: o painel usa o AppBridge
     if (p->bridge) p->bridge->stop();
     p->sounds.stopAll();
+    p->blinker.stopAll();
     p->audio.shutdown();
     const bool com = p->comInitialized;
     delete p;
@@ -152,6 +189,7 @@ scs_result_t scs_telemetry_init(const scs_u32_t version,
     const std::wstring iniPath = directory + L"airbrake_audio.ini";
     p->config = loadConfig(iniPath);
     p->sounds.applyConfig(p->config);
+    p->blinker.reset(p->config);
 
     // Se o jogo ja iniciou o COM em outro modo, isto falha sem problema.
     p->comInitialized = SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED));

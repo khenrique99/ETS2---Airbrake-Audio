@@ -38,6 +38,7 @@ const Pair kTexts[] = {
     {L"Freio", L"Brake"},
     {L"Saída de ar", L"Air release"},
     {L"Geral", L"General"},
+    {L"Seta", L"Turn signal"},
     {L"Restaurar padrão", L"Restore defaults"},
     {L"Salvar", L"Save"},
     {L"alterações não salvas", L"unsaved changes"},
@@ -97,12 +98,23 @@ const FieldMeta kMetas[] = {
     {"air_release.min_high_time_s", Tab::Air, L"Só toca após no som alto", L"Only after high sound for", L"s", 1, 0.5,
      1},
     {"output.boost_db", Tab::General, L"Ganho (boost)", L"Gain (boost)", L"dB", 1, 0.5, 1},
+    {"blinker.volume", Tab::Blinker, L"Alarme da seta (0 = desligado)", L"Turn-signal alarm (0 = off)", L"%", 100, 1,
+     0},
     {"trigger.threshold_on", Tab::General, L"Pedal: começa a frear acima de", L"Pedal: braking starts above", L"%", 100,
      1, 0},
     {"trigger.threshold_off", Tab::General, L"Pedal: solto abaixo de", L"Pedal: released below", L"%", 100, 1, 0},
 };
 
 } // namespace
+
+Txt tabLabel(Tab tab) {
+    switch (tab) {
+    case Tab::Brake: return Txt::TabBrake;
+    case Tab::Air: return Txt::TabAir;
+    case Tab::Blinker: return Txt::TabBlinker;
+    default: return Txt::TabGeneral;
+    }
+}
 
 const wchar_t *T(Lang lang, Txt id) {
     const Pair &p = kTexts[static_cast<size_t>(id)];

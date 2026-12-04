@@ -1,5 +1,7 @@
 #include "audio_engine.h"
 
+#include "blinker_alarm.h"
+#include "log.h"
 #include "shared/ipc.h"
 
 #include <xaudio2.h>
@@ -48,6 +50,7 @@ bool AudioEngine::init(const Config &config, const std::wstring &soundDir, std::
     }
     airRaw_ = air_.samples;
     applyBoost(air_.samples, config.boostDb);
+    loadBlinker(config, soundDir);
 
     if (FAILED(XAudio2Create(&xaudio_, 0, XAUDIO2_DEFAULT_PROCESSOR))) {
         error = "XAudio2Create falhou";
@@ -70,7 +73,26 @@ bool AudioEngine::init(const Config &config, const std::wstring &soundDir, std::
         shutdown();
         return false;
     }
+    if (FAILED(xaudio_->CreateSourceVoice(&blinkerVoice_, &blinker_.format))) {
+        error = "CreateSourceVoice falhou";
+        shutdown();
+        return false;
+    }
     return true;
+}
+
+// Apito embutido, ou o WAV de [blinker] file. Um arquivo ruim nao derruba o plugin: cai no apito.
+void AudioEngine::loadBlinker(const Config &config, const std::wstring &soundDir) {
+    blinker_ = makeBlinkerBeep();
+    if (config.blinkerFile.empty()) return;
+    Wav custom;
+    std::string error;
+    if (loadWavFile(soundDir + config.blinkerFile, custom, error)) {
+        blinker_ = std::move(custom);
+    } else {
+        log::warn("Som da seta (%s): %s. Usando o apito embutido.", ipc::narrow(config.blinkerFile).c_str(),
+                  error.c_str());
+    }
 }
 
 void AudioEngine::shutdown() {
@@ -79,9 +101,11 @@ void AudioEngine::shutdown() {
         b.voice = nullptr;
     }
     if (airVoice_) airVoice_->DestroyVoice();
+    if (blinkerVoice_) blinkerVoice_->DestroyVoice();
     if (master_) master_->DestroyVoice();
     if (xaudio_) xaudio_->Release();
     airVoice_ = nullptr;
+    blinkerVoice_ = nullptr;
     master_ = nullptr;
     xaudio_ = nullptr;
 }
@@ -133,5 +157,19 @@ void AudioEngine::airSetVolume(float volume) {
 }
 
 void AudioEngine::airStop() { stopVoice(airVoice_); }
+
+void AudioEngine::blinkerPlay(float volume) {
+    if (!blinkerVoice_) return;
+    stopVoice(blinkerVoice_);
+    XAUDIO2_BUFFER buffer{};
+    buffer.Flags = XAUDIO2_END_OF_STREAM;
+    buffer.AudioBytes = static_cast<UINT32>(blinker_.samples.size() * sizeof(int16_t));
+    buffer.pAudioData = reinterpret_cast<const BYTE *>(blinker_.samples.data());
+    blinkerVoice_->SubmitSourceBuffer(&buffer);
+    blinkerVoice_->SetVolume(volume);
+    blinkerVoice_->Start();
+}
+
+void AudioEngine::blinkerStop() { stopVoice(blinkerVoice_); }
 
 } // namespace aa

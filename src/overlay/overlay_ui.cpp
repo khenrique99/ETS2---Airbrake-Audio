@@ -268,7 +268,7 @@ std::string valueText(const Row &r, double value) {
 }
 
 void setTab(Context &ctx, int tab) {
-    ctx.prefs.tab = ((tab % 3) + 3) % 3;
+    ctx.prefs.tab = ((tab % app::kTabCount) + app::kTabCount) % app::kTabCount;
     ctx.prefs.save();
     ctx.selected = 0;
     ctx.dragging.clear();
@@ -382,10 +382,9 @@ void paintSettings(const Painter &p, PanelHost &host, Context &ctx, const Rect &
     text(p, p.f.bold, tx(ctx, Txt::Settings), Rect{card.x + p.S(20), top, p.S(110), p.S(32)}, kText);
 
     float x = card.x + p.S(130);
-    for (Tab t : {Tab::Brake, Tab::Air, Tab::General}) {
-        const Txt label = t == Tab::Brake ? Txt::TabBrake : t == Tab::Air ? Txt::TabAir : Txt::TabGeneral;
+    for (Tab t : {Tab::Brake, Tab::Air, Tab::General, Tab::Blinker}) {
         bool clicked = false;
-        x += tabPill(p, kHitTab + static_cast<int>(t), Rect{x, top, 0, p.S(32)}, tx(ctx, label),
+        x += tabPill(p, kHitTab + static_cast<int>(t), Rect{x, top, 0, p.S(32)}, tx(ctx, tabLabel(t)),
                      static_cast<int>(t) == ctx.prefs.tab, &clicked) + p.S(4);
         if (clicked) setTab(ctx, static_cast<int>(t));
     }

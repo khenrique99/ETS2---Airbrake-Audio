@@ -129,6 +129,7 @@ const FieldView kDemoFields[] = {
     {"air_release.min_brake_time_ms", 400, 0, 10000, 400},
     {"air_release.cooldown_ms", 1500, 0, 60000, 1500},
     {"air_release.min_high_time_s", 2, 0, 60, 2},
+    {"blinker.volume", 0.6, 0, 1, 0.6},
     {"trigger.threshold_on", 0.05, 0.01, 0.9, 0.05},
     {"trigger.threshold_off", 0.02, 0, 0.9, 0.02},
 };

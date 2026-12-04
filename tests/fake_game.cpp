@@ -65,6 +65,14 @@ void setChannel(const char *name, float value) {
     c.callback(name, SCS_U32_NIL, &v, c.context);
 }
 
+void setBoolChannel(const char *name, bool value) {
+    const ChannelReg &c = g_channels[name];
+    scs_value_t v{};
+    v.type = SCS_VALUE_TYPE_bool;
+    v.value_bool = value ? 1 : 0;
+    c.callback(name, SCS_U32_NIL, &v, c.context);
+}
+
 void fire(scs_event_t e) {
     if (g_events.count(e)) g_events[e](e, nullptr, nullptr);
 }
@@ -195,6 +203,27 @@ void selftest(HMODULE dll) {
     CHECK(waitReply(g_seq, status) && status["last_command"]["ok"].asBool(false));
     f = findField(status, "brake.volume_max");
     CHECK(f && f->operator[]("value").asNumber(0) > 0.99);
+
+    // alarme da seta: canais registrados, ajuste na tela e pisca/engate sem derrubar nada
+    CHECK(g_channels.count("truck.light.lblinker") == 1 && g_channels.count("truck.light.rblinker") == 1);
+    CHECK(g_channels.count("trailer.0.connected") == 1);
+    f = findField(status, "blinker.volume");
+    CHECK(f && f->operator[]("value").asNumber(0) > 0.59 && f->operator[]("value").asNumber(0) < 0.61); // padrao
+    setBoolChannel("trailer.0.connected", true);
+    for (int i = 0; i < 3; ++i) {
+        setBoolChannel("truck.light.lblinker", true);
+        frames(2);
+        setBoolChannel("truck.light.lblinker", false);
+        frames(2);
+    }
+    sendCommand("definir blinker.volume 0.3");
+    CHECK(waitReply(g_seq, status) && status["last_command"]["ok"].asBool(false));
+    f = findField(status, "blinker.volume");
+    CHECK(f && f->operator[]("value").asNumber(0) > 0.29 && f->operator[]("value").asNumber(0) < 0.31);
+    setBoolChannel("truck.light.rblinker", true);
+    frames(2);
+    setBoolChannel("trailer.0.connected", false); // soltou o reboque com a seta acesa
+    frames(2);
 
     // jogo pausa e volta
     fire(SCS_TELEMETRY_EVENT_paused);

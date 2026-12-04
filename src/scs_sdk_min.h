@@ -110,3 +110,8 @@ const scs_u32_t SCS_TELEMETRY_VERSION_1_01 = SCS_MAKE_VERSION(1, 1);
 #define SCS_TELEMETRY_TRUCK_CHANNEL_input_brake     "truck.input.brake"
 #define SCS_TELEMETRY_TRUCK_CHANNEL_effective_brake "truck.effective.brake"
 #define SCS_TELEMETRY_TRUCK_CHANNEL_speed           "truck.speed"
+#define SCS_TELEMETRY_TRUCK_CHANNEL_light_lblinker  "truck.light.lblinker"
+#define SCS_TELEMETRY_TRUCK_CHANNEL_light_rblinker  "truck.light.rblinker"
+// Engate do primeiro reboque: "trailer.0.connected" (SDK 1.14+); jogos antigos so tem "trailer.connected".
+#define SCS_TELEMETRY_TRAILER0_CHANNEL_connected    "trailer.0.connected"
+#define SCS_TELEMETRY_TRAILER_CHANNEL_connected     "trailer.connected"

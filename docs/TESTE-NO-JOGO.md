@@ -40,6 +40,16 @@ Marque o resultado de cada item e cole no PR. Jogo: ETS2 1.62.x, Steam, 64 bits.
 | 24 | Com o painel aberto, frear e ouvir enquanto muda "Volume máximo" e "Som de temperatura alta a partir de" | O som muda ao vivo; o painel mostra pedal, velocidade e o som tocando | |
 | 25 | Botão **EN/PT** no painel; fechar e reabrir | O idioma é lembrado (também vale para o `AirbrakeAudio.exe`) | |
 | 26 | `mode = external` em `[ui]` no `.ini`; reiniciar e apertar **Ctrl + =** | Abre a janela separada `AirbrakeAudio.exe`, como antes | |
+| 27 | Com carreta engatada, ligar a seta (e o pisca-alerta) | Um apito a cada acendida da luz; ao desligar a seta, para | |
+| 28 | Sem reboque engatado, ligar a seta | Sem apito | |
+| 29 | Com a seta ligada, soltar a carreta | O apito para na hora | |
+| 30 | Painel aberto, aba **Seta**: arrastar o volume | Toca uma prévia (um apito por vez); o alarme muda de volume; **0** = mudo | |
+| 31 | Pausar com a seta ligada e a carreta engatada | Silêncio imediato; ao voltar, volta a apitar na acendida seguinte | |
+| 32 | Pôr um WAV curto em `[blinker] file=` e reiniciar | Toca o seu som; com arquivo inexistente, o `game.log.txt` avisa e toca o apito embutido | |
+| 33 | Com o Trailer Control instalado junto | O apito toca **uma vez** por acendida (o Trailer Control não tem mais o alarme) | |
+
+> **Alarme da seta:** a lógica (quando apitar, prévia, ajustes) foi testada sem o jogo; o nome dos canais
+> (`truck.light.lblinker`/`rblinker`, `trailer.0.connected`) e o som no jogo ainda **não foram ouvidos no ETS2**.
 
 > **Painel dentro do jogo (beta):** foi testado só com um "jogo falso" em DirectX 11 (`fake_game --overlay`), não no
 > ETS2. Se o jogo travar ao abrir o painel, ou o mouse/teclado se comportarem de forma estranha, anote o que

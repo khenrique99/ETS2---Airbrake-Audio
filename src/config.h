@@ -35,6 +35,10 @@ struct Config {
     float airCooldownMs = 1500.0f;
     float airMinHighS = 2.0f;  // so toca se a freada ficou isso no loop alto (0 = sempre)
 
+    // [blinker] alarme sonoro da seta (so toca com reboque engatado)
+    std::wstring blinkerFile;   // vazio = apito embutido
+    float blinkerVolume = 0.6f; // 0 = desligado
+
     // [trigger]
     float thresholdOn = 0.05f;
     float thresholdOff = 0.02f;

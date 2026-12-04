@@ -3,7 +3,7 @@
 [🇧🇷 Português](README.md) · **🇺🇸 English**
 
 A **sound** plugin for **Euro Truck Simulator 2** (and ATS) with an **in-game panel** to tune everything
-(and **AirbrakeAudio.exe**, the same screen in a separate window). It plays a glazed-lining brake squeal while the pedal is pressed and an air release when it is let go.
+(and **AirbrakeAudio.exe**, the same screen in a separate window). It plays a glazed-lining brake squeal while the pedal is pressed and an air release when it is let go, plus a **turn-signal sound alarm** (the external trailer beeper) while a trailer is coupled.
 
 | | |
 |---|---|
@@ -58,9 +58,19 @@ The brake has two sounds: with the pedal up to **65%** the **low temperature** o
 tab ("High-temperature sound from", `high_from` in the `.ini`). The **air release** only plays on release if the
 brake application spent at least **2 s** on the high temperature sound (`min_high_time_s` in `[air_release]`, 0 = always).
 
+### Turn-signal alarm
+
+With a **trailer coupled**, each time the turn-signal (or hazard) **lamp** lights up, a high-pitched beep plays, like the
+external alarm on some trailers; it stops when the lamp goes off or the trailer is uncoupled. Turn it on or off and set
+its volume in the panel's **Turn signal** tab (`[blinker] volume` in the `.ini`; **0 = off**); changing the volume plays
+a preview. It uses a built-in beep by default; to change it, put a short WAV (16-bit PCM, about 0.35 s) in
+`plugins\airbrake_audio` and point `file=` under `[blinker]` at it. It goes through the same audio engine as the brake,
+so it does not follow ETS2's volume and is not 3D. This alarm **used to live in Trailer Control**: if you used that one,
+it is now here (there, `alarme_seta` was removed).
+
 ## It does not touch game mechanics
 
-The plugin only **reads** the brake pedal and speed through the official SCS Telemetry SDK and plays audio. It does not
+The plugin only **reads** the brake pedal, speed, the turn-signal lamps and the trailer coupling through the official SCS Telemetry SDK and plays audio. It does not
 change brake temperature, braking force or physics, and it does not read or patch game memory. The in-game panel draws
 over the frame by detouring DirectX 11's `Present` (the function table of `dxgi.dll`, inside the game process); no
 `eurotrucks2.exe` code is modified. It coexists with

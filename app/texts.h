@@ -31,6 +31,7 @@ enum class Txt {
     TabBrake,
     TabAir,
     TabGeneral,
+    TabBlinker,
     RestoreDefaults,
     Save,
     Unsaved,
@@ -68,7 +69,11 @@ enum class Txt {
 
 const wchar_t *T(Lang lang, Txt id);
 
-enum class Tab { Brake = 0, Air = 1, General = 2 };
+enum class Tab { Brake = 0, Air = 1, General = 2, Blinker = 3 };
+constexpr int kTabCount = 4;
+
+// Rotulo da aba (a ordem de Tab).
+Txt tabLabel(Tab tab);
 
 struct FieldMeta {
     const char *id;     // "brake.volume_max" (mesmo id do status.json)

@@ -308,9 +308,8 @@ void paintSettings(Painter &p, const RectF &card) {
     p.text(tx(Txt::Settings), RectF(card.X + S(20), top, S(110), S(32)), S(14), P.text, true);
 
     float x = card.X + S(130);
-    for (Tab t : {Tab::Brake, Tab::Air, Tab::General}) {
-        const Txt label = t == Tab::Brake ? Txt::TabBrake : t == Tab::Air ? Txt::TabAir : Txt::TabGeneral;
-        x += p.tab(RectF(x, top, 0, S(32)), tx(label), kHitTab + static_cast<int>(t), t == currentTab()) + S(4);
+    for (Tab t : {Tab::Brake, Tab::Air, Tab::General, Tab::Blinker}) {
+        x += p.tab(RectF(x, top, 0, S(32)), tx(tabLabel(t)), kHitTab + static_cast<int>(t), t == currentTab()) + S(4);
     }
 
     const bool canEdit = live() && !g.state.fields.empty();

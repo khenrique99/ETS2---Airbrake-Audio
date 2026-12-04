@@ -12,6 +12,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and the proje
 
 ## [Unreleased]
 
+### Adicionado / Added
+
+- **Alarme sonoro da seta**, que vinha do Trailer Control: um apito a cada acendida da luz da seta ou do pisca-alerta enquanto houver reboque engatado. Agora usa o motor de áudio (XAudio2) do plugin: volume por voz e WAV próprio opcional (`[blinker] file`), em vez do `PlaySound` do Windows. Aba **Seta** no painel e no `AirbrakeAudio.exe`, com volume (`[blinker] volume`, **0 = desligado**) e uma prévia ao ajustar. Lê os canais `truck.light.lblinker`/`rblinker` e `trailer.0.connected` (com `trailer.connected` de reserva); sem eles, só o alarme deixa de tocar. Lógica testada sem o jogo; falta ouvir no ETS2.
+  / **Turn-signal sound alarm**, moved here from Trailer Control: one beep each time the turn-signal or hazard lamp lights while a trailer is coupled. It now uses the plugin's audio engine (XAudio2): per-voice volume and an optional custom WAV (`[blinker] file`), instead of Windows `PlaySound`. A **Turn signal** tab in the panel and in `AirbrakeAudio.exe`, with volume (`[blinker] volume`, **0 = off**) and a preview while adjusting. It reads the `truck.light.lblinker`/`rblinker` and `trailer.0.connected` channels (with `trailer.connected` as a fallback); without them, only the alarm stops playing. Logic tested without the game; not yet heard in ETS2.
+
+### Mudou / Changed
+
+- Quem usava `alarme_seta`/volume no `trailer_control.ini` precisa ajustar o `[blinker]` do `airbrake_audio.ini` (o padrão é ligado, 60%, como era no Trailer Control).
+  / If you used `alarme_seta`/volume in `trailer_control.ini`, set `[blinker]` in `airbrake_audio.ini` instead (default is on, 60%, as it was in Trailer Control).
+
 ### Corrigido / Fixed
 
 - **Painel dentro do jogo** (beta): o desenho do painel e o tratamento de teclado/mouse da janela do jogo agora capturam exceções C++ e falhas do Windows; em vez de derrubar o jogo, o painel desliga naquela sessão e o motivo vai para o `game.log.txt`. A inicialização do painel registra cada etapa no log, para diagnosticar o fechamento do jogo ao apertar o atalho.

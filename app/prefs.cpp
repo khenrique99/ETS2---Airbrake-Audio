@@ -29,7 +29,7 @@ void AppPrefs::load() {
     if (l == "en") lang = Lang::En;
     topmost = ini::get(text, "app", "sempre_no_topo") == "1";
     tab = std::atoi(ini::get(text, "app", "aba").c_str());
-    if (tab < 0 || tab > 2) tab = 0;
+    if (tab < 0 || tab >= kTabCount) tab = 0;
     lastConfigPath = ipc::widen(ini::get(text, "app", "ultimo_config"));
 }
 

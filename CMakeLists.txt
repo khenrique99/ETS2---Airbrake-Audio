@@ -27,6 +27,7 @@ add_library(aa_core STATIC
     src/config.cpp
     src/wav.cpp
     src/brake_sounds.cpp
+    src/blinker_alarm.cpp
     src/command_inbox.cpp
     src/settings_commands.cpp
     src/status_writer.cpp

@@ -4,7 +4,7 @@
 
 Plugin de **som** para **Euro Truck Simulator 2** (e ATS) com um **painel dentro do jogo** para ajustar tudo
 (e o **AirbrakeAudio.exe**, a mesma tela numa janela separada). Toca um ranger de freio com lona vitrificada enquanto o pedal está apertado e uma saída de ar
-quando ele é solto.
+quando ele é solto, e um **alarme sonoro da seta** (apito externo de carreta) quando há reboque engatado.
 
 | | |
 |---|---|
@@ -60,9 +60,18 @@ O freio tem dois sons: com o pedal até **65%** toca o de **temperatura baixa**;
 ("Som de temperatura alta a partir de", `high_from` no `.ini`). A **saída de ar** só toca ao soltar o freio se a
 freada passou pelo menos **2 s** no som de temperatura alta (`min_high_time_s` em `[air_release]`, 0 = sempre).
 
+### Alarme da seta
+
+Com **reboque engatado**, cada vez que a **luz** da seta (ou do pisca-alerta) acende toca um apito agudo, como o
+alarme externo de algumas carretas; ao apagar a luz ou soltar o reboque, ele para. Ligue, desligue e ajuste o volume
+na aba **Seta** do painel (`[blinker] volume` no `.ini`; **0 = desligado**) — ao mexer no volume toca uma prévia. Por
+padrão usa um apito embutido; para trocar, ponha um WAV curto (PCM 16 bits, uns 0,35 s) em `plugins\airbrake_audio`
+e aponte `file=` em `[blinker]`. O som sai pelo mesmo motor de áudio do freio, então não segue o volume do ETS2 e não
+é 3D. Esse alarme **vinha do Trailer Control**: se você usava o dele, ele agora fica aqui (lá, `alarme_seta` foi removido).
+
 ## Não mexe na mecânica do jogo
 
-O plugin só **lê** o pedal de freio e a velocidade pelo Telemetry SDK oficial da SCS e toca áudio. Não altera
+O plugin só **lê** o pedal de freio, a velocidade, as luzes da seta e o engate do reboque pelo Telemetry SDK oficial da SCS e toca áudio. Não altera
 temperatura do freio, força de frenagem nem física, e não lê nem modifica a memória do jogo. O painel dentro do
 jogo desenha por cima do quadro desviando o `Present` do DirectX 11 (a tabela de funções do `dxgi.dll`, no processo
 do jogo); nenhum código do `eurotrucks2.exe` é alterado. Convive com plugins de
@@ -106,6 +115,7 @@ Protocolo em [src/shared/ipc.h](src/shared/ipc.h).
 src/
   plugin.cpp            entradas scs_telemetry_*; liga os componentes
   brake_sounds.*        lógica do freio e da saída de ar (sem Windows: testável)
+  blinker_alarm.*       alarme sonoro da seta: quando apitar e o apito embutido (sem Windows: testável)
   sound_output.h        interface de saída de som (ISoundOutput)
   audio_engine.*        XAudio2: toca os WAV
   wav.*                 leitura de WAV e ganho com limitador
