@@ -39,19 +39,32 @@ Projeto irmão (mesmo padrão de arquitetura, tela e releases): `ETS2---Trailer-
 Tipos: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `chore`.
 Escopos: `audio`, `brake`, `blinker`, `config`, `app`, `overlay`, `ipc`, `hotkeys`, `build`, `docs`.
 
-Betas (ex.: `2.2.0-beta-experimental`): a versão em `src/version.h` leva o sufixo; a tag é `v2.2.0-beta-experimental+ets2.1.62` **na `dev`**
-(a `main` continua na estável), com `scripts/build.ps1 -GameTag ETS2-1.62-beta` e
-`scripts/publish-release.ps1 -Game 1.62 -Branch dev -ZipSuffix -beta -Prerelease -NotesFile ...` (pré-lançamento no GitHub).
+Experimentais (ex.: `1.1.0-experimental`; o único sufixo aceito): a versão em `src/version.h` leva o sufixo; a tag é
+`v1.1.0-experimental+ets2.1.62.x` **na `dev`** (a `main` continua na estável), com `scripts/build.ps1` e
+`scripts/publish-release.ps1 -Game 1.62.x -Branch dev -NotesFile ...` (o script marca como pré-lançamento sozinho; o zip leva a versão completa).
 
 ### 1.4 Versionamento e releases
 - SemVer. **Fonte única da versão: `src/version.h`** (plugin, app, CMake e `build.ps1` leem de lá).
   Atualizar também `CHANGELOG.md` (seção `Unreleased` em todo PR para a `dev`; vira `[X.Y.Z]` na promoção).
-- **Tag da release = `v<versão do plugin>+ets2.<versão do jogo>`**, ex.: `v2.0.0+ets2.1.62`.
-  Arquivo: `TrailerSounds-v<versão>-ETS2-<jogo>-plugins.zip` (`scripts/build.ps1 -GameTag ETS2-1.62`).
+- **Padrão lido pelo site** (o `publish-release.ps1` confere antes de publicar):
+  - Tag `v<versão do plugin>+ets2.<jogo>`, ex.: `v1.0.1+ets2.1.62.x`; o jogo é `major.minor.x` e o **`.x` é obrigatório**
+    (experimental: `v1.1.0-experimental+ets2.1.62.x`).
+  - Título `Trailer Sounds <versão> — ETS2 <jogo>`.
+  - Exatamente um zip: `TrailerSounds-v<versão>-ETS2-<jogo>-plugins.zip` (`scripts/build.ps1 -GameTag ETS2-1.62.x`).
+  - **Status da release: Atual ou Experimental.** Nunca escrito na tag, no título nem no corpo (publicados não se editam):
+    sufixo `-experimental` = pré-lançamento no GitHub = **Experimental**; estável publicada com `--latest` = **Atual**.
+    Quando sai a próxima estável (1.0.1 → 1.0.2), o GitHub tira o "Latest" da anterior sozinho e ela passa a ser só
+    "anterior" (histórico); não há nada para editar nem remover. O site deriva o rótulo (pré-lançamento → Experimental;
+    estável mais nova do jogo → Atual) e só usa a Atual como botão Baixar.
+  - Corpo bilíngue (🇧🇷, linha `---`, 🇺🇸) com `### Mudanças` / `### Changes` de 1 a 3 linhas de efeito para o jogador:
+    modelo em `docs/release-notes-TEMPLATE.md`.
+  - **Nunca** renomear nem apagar tag ou asset de release publicada (quebra link e contagem de downloads). Tag fora do
+    padrão fica como está; a correção vale para as próximas. (A numeração foi reiniciada em 1.0.0 por decisão do Kelvin,
+    com as releases 2.x apagadas; isso não vira rotina.)
   Release nova para outra versão do jogo = nova tag com o mesmo plugin ou plugin novo.
-- Fluxo: PR na `dev` → `scripts/promote-to-main.ps1 -Version X.Y.Z -Game 1.62 -Push` → `scripts/build.ps1` na `main` →
-  `scripts/publish-release.ps1 -Game 1.62 -NotesFile <notas bilíngues>`.
-- Notas da release em pt-BR e inglês (como no Trailer Control): compatibilidade, instalação, arquivos, novidades.
+- Fluxo: PR na `dev` → `scripts/promote-to-main.ps1 -Version X.Y.Z -Game 1.62.x -Push` → `scripts/build.ps1` na `main` →
+  `scripts/publish-release.ps1 -Game 1.62.x -NotesFile docs\release-notes-<versão>.md` (copiar do modelo).
+- Notas da release em pt-BR e inglês (como no Trailer Control): blocos curtos de mudanças, compatibilidade, instalação, arquivos, novidades.
 - Só o zip da pasta `plugins` vai na release.
 
 ### 1.5 Escopo e segurança
@@ -167,3 +180,5 @@ Protocolo plugin ↔ app: `src/shared/ipc.h` (`status.json`, `command.txt`, past
 - Ler este arquivo antes de começar; trabalhar em branch a partir da `dev`.
 - Ao mexer na tela ou nos releases, olhar o `ETS2---Trailer-Control` para manter o mesmo padrão.
 - Respeitar §1.1 em **todo** commit e PR.
+- Para auditar releases/tags, corrigir o padrão ou preparar a próxima release, usar o agente `release-standard`
+  (`.claude/agents/release-standard.md`): ele carrega as regras de §1.4 e é portátil para os outros projetos do Kelvin.
