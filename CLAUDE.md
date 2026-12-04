@@ -1,13 +1,13 @@
-# CLAUDE.md — ETS2 Airbrake Audio
+# CLAUDE.md — ETS2 Trailer Sounds
 
 Plugin nativo (DLL x64, C++17) de **áudio** para Euro Truck Simulator 2 (e ATS): som de freio (ranger + saída de ar) e
 o **alarme sonoro da seta** (que vinha do Trailer Control). Tem um **painel dentro do jogo** (Dear ImGui sobre o
-DirectX 11) que mostra métricas ao vivo e ajusta o plugin, e o app `AirbrakeAudio.exe` (mesma tela em janela
+DirectX 11) que mostra métricas ao vivo e ajusta o plugin, e o app `TrailerSounds.exe` (mesma tela em janela
 separada, usada como alternativa). Só lê telemetria pelo Telemetry SDK oficial (pedal, velocidade, luzes da seta,
 engate do reboque); nunca toca na memória do jogo. Direção do projeto: concentrar aqui os mods de áudio do Kelvin
-(o Trailer Control fica só com engate/desengate); o renome do repositório é uma etapa à parte.
+(o Trailer Control fica só com engate/desengate).
 
-Repositório: https://github.com/khenrique99/ETS2---Airbrake-Audio
+Repositório: https://github.com/khenrique99/ETS2---Trailer-Sounds
 
 Projeto irmão (mesmo padrão de arquitetura, tela e releases): `ETS2---Trailer-Control`.
 
@@ -47,7 +47,7 @@ Betas (ex.: `2.2.0-beta-experimental`): a versão em `src/version.h` leva o sufi
 - SemVer. **Fonte única da versão: `src/version.h`** (plugin, app, CMake e `build.ps1` leem de lá).
   Atualizar também `CHANGELOG.md` (seção `Unreleased` em todo PR para a `dev`; vira `[X.Y.Z]` na promoção).
 - **Tag da release = `v<versão do plugin>+ets2.<versão do jogo>`**, ex.: `v2.0.0+ets2.1.62`.
-  Arquivo: `AirbrakeAudio-v<versão>-ETS2-<jogo>-plugins.zip` (`scripts/build.ps1 -GameTag ETS2-1.62`).
+  Arquivo: `TrailerSounds-v<versão>-ETS2-<jogo>-plugins.zip` (`scripts/build.ps1 -GameTag ETS2-1.62`).
   Release nova para outra versão do jogo = nova tag com o mesmo plugin ou plugin novo.
 - Fluxo: PR na `dev` → `scripts/promote-to-main.ps1 -Version X.Y.Z -Game 1.62 -Push` → `scripts/build.ps1` na `main` →
   `scripts/publish-release.ps1 -Game 1.62 -NotesFile <notas bilíngues>`.
@@ -59,7 +59,7 @@ Betas (ex.: `2.2.0-beta-experimental`): a versão em `src/version.h` leva o sufi
 - Única exceção de "mexer em algo do processo": o painel dentro do jogo troca os ponteiros `Present`/`Present1` da
   vtable do `IDXGISwapChain` (no `dxgi.dll`) e subclassa a janela do jogo, só enquanto o painel existe. Nunca
   patch no `eurotrucks2.exe`, nunca ler/escrever memória do jogo. Desligado no **TruckersMP** (risco de banimento) e
-  desfeito no `scs_telemetry_shutdown`. Se não instalar (jogo fora do DX11), cai no `AirbrakeAudio.exe`.
+  desfeito no `scs_telemetry_shutdown`. Se não instalar (jogo fora do DX11), cai no `TrailerSounds.exe`.
 - Dear ImGui (MIT) vem por `FetchContent` (tag fixa), não é versionado; a licença vai em `THIRD-PARTY-NOTICES.txt`
   dentro do zip da release.
 - Nunca versionar binários do jogo nem áudio sem direito de redistribuição (`assets/private/` é ignorado).
@@ -98,7 +98,7 @@ Betas (ex.: `2.2.0-beta-experimental`): a versão em `src/version.h` leva o sufi
 ### 2.3 Ajustes (uma tabela só)
 Todo ajuste numérico vive em `floatFields()` (`src/config.cpp`): lê o `.ini`, vai no `status.json`, recebe
 `definir <id> <valor>` e é gravado de volta. Ajuste novo = uma linha ali + uma em `app/texts.cpp` (rótulo/unidade)
-+ uma em `DemoSource` (`app/model.cpp`) + comentário no `config/airbrake_audio.ini`. `live=false` quando só vale
++ uma em `DemoSource` (`app/model.cpp`) + comentário no `config/trailer_sounds.ini`. `live=false` quando só vale
 reiniciando o jogo (a tela não mostra). O teste `testJsonAndModel` falha se a tabela e a tela divergirem.
 
 ### 2.4 Tela (identidade visual)
@@ -115,10 +115,10 @@ reiniciando o jogo (a tela não mostra). O teste `testJsonAndModel` falha se a t
 ### 2.5 Testes
 - `aa_tests` (lógica pura) e `plugin_selftest` (jogo falso carregando a DLL real) rodam em `scripts/build.ps1`.
 - `fake_game --overlay <foto.bmp> [--mouse]` (manual, precisa de tela e GPU/WARP): janela DX11 de verdade, abre o painel
-  (`AIRBRAKE_AUDIO_OVERLAY_TEST=1`, só teste), ajusta por teclado/mouse e confere o `status.json`. As teclas vão por
+  (`TRAILER_SOUNDS_OVERLAY_TEST=1`, só teste), ajusta por teclado/mouse e confere o `status.json`. As teclas vão por
   mensagem direta à janela do teste (nunca `SendInput` fora dela); `--mouse` move o cursor real por instantes.
   Rodar quando mexer em `src/overlay/`. O ETS2 de verdade continua sem teste registrado.
-- O jogo falso aponta a pasta de IPC para uma pasta temporária (`AIRBRAKE_AUDIO_IPC_DIR`): nunca suja Documentos.
+- O jogo falso aponta a pasta de IPC para uma pasta temporária (`TRAILER_SOUNDS_IPC_DIR`): nunca suja Documentos.
 - Toda mudança de comportamento no som precisa de teste em `tests/tests.cpp` e de linha no `docs/TESTE-NO-JOGO.md`.
 - Não afirmar que algo funciona **no jogo** sem teste real registrado; dizer o que foi só compilado/testado sem o jogo.
 
@@ -151,7 +151,7 @@ scripts/                build.ps1, promote-to-main.ps1, publish-release.ps1, mak
 docs/                   roteiros de teste no jogo (pt-BR e en)
 ```
 
-Protocolo plugin ↔ app: `src/shared/ipc.h` (`status.json`, `command.txt`, pasta `Documentos\ETS2AirbrakeAudio`).
+Protocolo plugin ↔ app: `src/shared/ipc.h` (`status.json`, `command.txt`, pasta `Documentos\ETS2TrailerSounds`).
 
 ---
 
@@ -159,9 +159,9 @@ Protocolo plugin ↔ app: `src/shared/ipc.h` (`status.json`, `command.txt`, past
 
 - Build: `powershell -ExecutionPolicy Bypass -File scripts\build.ps1` (VS 2022 Build Tools; sem SDK da SCS a baixar;
   a primeira configuração baixa o Dear ImGui por git, então precisa de internet).
-- Deploy manual: copiar o conteúdo de `build\Release` (`airbrake_audio.dll`, `.ini`, pasta `airbrake_audio\`,
-  `AirbrakeAudio.exe`) para `<ETS2>\bin\win_x64\plugins\`. Jogo com `-nointro -developer` para log mais verboso.
-- Sem o jogo: `build\Release\AirbrakeAudio.exe --demo`.
+- Deploy manual: copiar o conteúdo de `build\Release` (`trailer_sounds.dll`, `.ini`, pasta `trailer_sounds\`,
+  `TrailerSounds.exe`) para `<ETS2>\bin\win_x64\plugins\`. Jogo com `-nointro -developer` para log mais verboso.
+- Sem o jogo: `build\Release\TrailerSounds.exe --demo`.
 
 ## 5. Como o Claude deve trabalhar aqui
 - Ler este arquivo antes de começar; trabalhar em branch a partir da `dev`.
