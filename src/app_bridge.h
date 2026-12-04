@@ -1,5 +1,5 @@
 #pragma once
-// Ponte entre o jogo e a tela (painel dentro do jogo ou AirbrakeAudio.exe), numa thread propria:
+// Ponte entre o jogo e a tela (painel dentro do jogo ou TrailerSounds.exe), numa thread propria:
 //   - le command.txt (app externo) e os comandos do painel e aplica numa copia dos ajustes;
 //   - grava status.json (batimento de 1 s; 10x por segundo com o app aberto);
 //   - chama o atalho (abre o painel / o app).

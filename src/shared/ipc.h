@@ -1,8 +1,8 @@
 #pragma once
-// Protocolo entre o plugin (dentro do jogo) e o app externo "Airbrake Audio".
+// Protocolo entre o plugin (dentro do jogo) e o app externo "Trailer Sounds".
 // Compartilhado pelos dois executaveis; nao depende do SCS SDK.
 //
-// Pasta: Documentos\ETS2AirbrakeAudio\  (a variavel AIRBRAKE_AUDIO_IPC_DIR troca a pasta; usada nos testes)
+// Pasta: Documentos\ETS2TrailerSounds\  (a variavel TRAILER_SOUNDS_IPC_DIR troca a pasta; usada nos testes)
 //
 //   status.json  plugin -> app. Regravado pelo menos 1x por segundo (campo "timestamp_ms" =
 //                batimento) e a cada kLiveMs enquanto a janela do app existir. .tmp + troca atomica.
@@ -13,7 +13,7 @@
 //
 //   Acoes:  definir <id> <valor>   muda um ajuste na hora (ex.: definir brake.volume_max 0.8)
 //           padrao                 volta todos os ajustes ao padrao (sem salvar)
-//           salvar                 grava os ajustes atuais no airbrake_audio.ini
+//           salvar                 grava os ajustes atuais no trailer_sounds.ini
 //           recarregar_atalho      rele [ui] hotkey do .ini (a tela de Configuracoes grava la)
 //
 //   O resultado de cada comando volta em status.json -> "last_command": {"seq", "ok", "result"}.
@@ -29,13 +29,13 @@ namespace aa::ipc {
 constexpr int kProtocolVersion = 1;
 
 // Janela do app: o plugin a encontra pela classe para mostra-la (atalho no jogo).
-constexpr const wchar_t *kAppWindowClass = L"ETS2AirbrakeAudioApp";
+constexpr const wchar_t *kAppWindowClass = L"ETS2TrailerSoundsApp";
 // plugin -> app: "mostre-se"; wParam = HWND da janela do jogo (para "voltar ao jogo").
 constexpr UINT kMsgShowFromGame = WM_APP + 0x41;
-constexpr const wchar_t *kFolderName = L"ETS2AirbrakeAudio";
-constexpr const wchar_t *kFolderOverrideEnv = L"AIRBRAKE_AUDIO_IPC_DIR";
+constexpr const wchar_t *kFolderName = L"ETS2TrailerSounds";
+constexpr const wchar_t *kFolderOverrideEnv = L"TRAILER_SOUNDS_IPC_DIR";
 // So para teste (fake_game --overlay): com "1" o painel dentro do jogo abre sozinho ao instalar.
-constexpr const wchar_t *kOverlayTestEnv = L"AIRBRAKE_AUDIO_OVERLAY_TEST";
+constexpr const wchar_t *kOverlayTestEnv = L"TRAILER_SOUNDS_OVERLAY_TEST";
 constexpr const wchar_t *kStatusFile = L"status.json";
 constexpr const wchar_t *kCommandFile = L"command.txt";
 
@@ -46,7 +46,7 @@ constexpr unsigned kLiveMs = 100;
 // O app considera o jogo desconectado se o batimento ficar mais velho que isso.
 constexpr unsigned kStaleMs = 3500;
 
-// Documentos\ETS2AirbrakeAudio (cria se nao existir). Vazio se falhar.
+// Documentos\ETS2TrailerSounds (cria se nao existir). Vazio se falhar.
 inline std::wstring folder() {
     wchar_t custom[MAX_PATH] = {};
     if (GetEnvironmentVariableW(kFolderOverrideEnv, custom, MAX_PATH) > 0) {

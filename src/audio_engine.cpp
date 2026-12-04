@@ -22,6 +22,15 @@ const char *levelName(BrakeLevel level) {
     return level == BrakeLevel::High ? "som do freio, temperatura alta" : "som do freio, temperatura baixa";
 }
 
+// Caminho do som: na pasta nova; se o arquivo nao estiver la, na pasta do nome antigo (quem tinha um
+// WAV proprio em airbrake_audio\ continua ouvindo ele depois da troca de nome).
+std::wstring soundPath(const std::wstring &dir, const std::wstring &legacyDir, const std::wstring &name) {
+    const std::wstring primary = dir + name;
+    if (legacyDir.empty() || GetFileAttributesW(primary.c_str()) != INVALID_FILE_ATTRIBUTES) return primary;
+    const std::wstring old = legacyDir + name;
+    return GetFileAttributesW(old.c_str()) != INVALID_FILE_ATTRIBUTES ? old : primary;
+}
+
 } // namespace
 
 bool AudioEngine::loadBrakeLoop(BrakeLevel level, const std::wstring &path, float loopStartS, float boostDb,
@@ -35,22 +44,25 @@ bool AudioEngine::loadBrakeLoop(BrakeLevel level, const std::wstring &path, floa
     return true;
 }
 
-bool AudioEngine::init(const Config &config, const std::wstring &soundDir, std::string &error) {
-    if (!loadBrakeLoop(BrakeLevel::Low, soundDir + config.brakeLowFile, config.loopStartLowS, config.boostDb, error)) {
+bool AudioEngine::init(const Config &config, const std::wstring &soundDir, const std::wstring &legacyDir,
+                       std::string &error) {
+    if (!loadBrakeLoop(BrakeLevel::Low, soundPath(soundDir, legacyDir, config.brakeLowFile), config.loopStartLowS,
+                       config.boostDb, error)) {
         error = std::string(levelName(BrakeLevel::Low)) + " (" + ipc::narrow(config.brakeLowFile) + "): " + error;
         return false;
     }
-    if (!loadBrakeLoop(BrakeLevel::High, soundDir + config.brakeFile, config.loopStartS, config.boostDb, error)) {
+    if (!loadBrakeLoop(BrakeLevel::High, soundPath(soundDir, legacyDir, config.brakeFile), config.loopStartS,
+                       config.boostDb, error)) {
         error = std::string(levelName(BrakeLevel::High)) + " (" + ipc::narrow(config.brakeFile) + "): " + error;
         return false;
     }
-    if (!loadWavFile(soundDir + config.airFile, air_, error)) {
+    if (!loadWavFile(soundPath(soundDir, legacyDir, config.airFile), air_, error)) {
         error = "som da saida de ar (" + ipc::narrow(config.airFile) + "): " + error;
         return false;
     }
     airRaw_ = air_.samples;
     applyBoost(air_.samples, config.boostDb);
-    loadBlinker(config, soundDir);
+    loadBlinker(config, soundPath(soundDir, legacyDir, config.blinkerFile));
 
     if (FAILED(XAudio2Create(&xaudio_, 0, XAUDIO2_DEFAULT_PROCESSOR))) {
         error = "XAudio2Create falhou";
@@ -82,12 +94,12 @@ bool AudioEngine::init(const Config &config, const std::wstring &soundDir, std::
 }
 
 // Apito embutido, ou o WAV de [blinker] file. Um arquivo ruim nao derruba o plugin: cai no apito.
-void AudioEngine::loadBlinker(const Config &config, const std::wstring &soundDir) {
+void AudioEngine::loadBlinker(const Config &config, const std::wstring &path) {
     blinker_ = makeBlinkerBeep();
     if (config.blinkerFile.empty()) return;
     Wav custom;
     std::string error;
-    if (loadWavFile(soundDir + config.blinkerFile, custom, error)) {
+    if (loadWavFile(path, custom, error)) {
         blinker_ = std::move(custom);
     } else {
         log::warn("Som da seta (%s): %s. Usando o apito embutido.", ipc::narrow(config.blinkerFile).c_str(),

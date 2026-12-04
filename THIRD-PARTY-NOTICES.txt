@@ -1,4 +1,4 @@
-Third-party software shipped in Airbrake Audio binaries
+Third-party software shipped in Trailer Sounds binaries
 ============================================================
 
 Dear ImGui (https://github.com/ocornut/imgui), v1.91.9 - used for the in-game panel.

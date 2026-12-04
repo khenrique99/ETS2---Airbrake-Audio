@@ -27,7 +27,7 @@ struct Context {
         unsigned long long until;
     };
 
-    app::AppPrefs prefs; // idioma e aba (o mesmo app.ini do AirbrakeAudio.exe)
+    app::AppPrefs prefs; // idioma e aba (o mesmo app.ini do TrailerSounds.exe)
     bool prefsLoaded = false;
 
     int selected = 0;               // linha escolhida (teclado) na aba atual

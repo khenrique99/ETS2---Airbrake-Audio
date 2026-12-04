@@ -35,9 +35,9 @@ if (-not $SkipTests) {
 }
 
 # Versao a partir de src\version.h
-$version = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'AIRBRAKE_AUDIO_VERSION\s+"(\d+\.\d+\.\d+)')).Groups[1].Value # so a parte numerica (2.2.0-beta-experimental -> 2.2.0)
+$version = ([regex]::Match((Get-Content "$root\src\version.h" -Raw), 'TRAILER_SOUNDS_VERSION\s+"(\d+\.\d+\.\d+)')).Groups[1].Value # so a parte numerica (2.2.0-beta-experimental -> 2.2.0)
 if (-not $version) { throw 'Versao nao encontrada em src\version.h' }
-$base = "AirbrakeAudio-v$version-$GameTag"
+$base = "TrailerSounds-v$version-$GameTag"
 $rel = "$root\build\Release"
 $dist = Join-Path $root 'dist'
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
@@ -47,9 +47,9 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 # (o app fica junto da DLL: o atalho no jogo abre ele de la).
 $stage = Join-Path $root "build\stage\$base"
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
-New-Item -ItemType Directory -Force "$stage\airbrake_audio" | Out-Null
-Copy-Item "$rel\airbrake_audio.dll", "$rel\AirbrakeAudio.exe", "$root\config\airbrake_audio.ini" $stage
-Copy-Item "$root\assets\sounds\*.wav" "$stage\airbrake_audio\"
+New-Item -ItemType Directory -Force "$stage\trailer_sounds" | Out-Null
+Copy-Item "$rel\trailer_sounds.dll", "$rel\TrailerSounds.exe", "$root\config\trailer_sounds.ini" $stage
+Copy-Item "$root\assets\sounds\*.wav" "$stage\trailer_sounds\"
 Copy-Item "$root\CREDITS.md", "$root\LICENSE", "$root\THIRD-PARTY-NOTICES.txt" $stage
 Compress-Archive -Path "$stage\*" -DestinationPath (Join-Path $dist "$base-plugins.zip")
 

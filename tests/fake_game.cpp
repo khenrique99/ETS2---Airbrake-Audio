@@ -1,7 +1,7 @@
 // "Jogo falso": carrega a DLL do plugin pelo SDK de telemetria, simula pedal/velocidade e
 // conversa com o plugin como o app faria (command.txt / status.json). Roda sem o ETS2.
-// Uso: fake_game <caminho da airbrake_audio.dll> --selftest
-//      fake_game <caminho da airbrake_audio.dll> --overlay <foto.bmp> [--mouse]   (painel dentro do jogo; precisa de tela;
+// Uso: fake_game <caminho da trailer_sounds.dll> --selftest
+//      fake_game <caminho da trailer_sounds.dll> --overlay <foto.bmp> [--mouse]   (painel dentro do jogo; precisa de tela;
 //        --mouse leva o cursor real ate os controles por uns instantes)
 #include "json.h"
 #include "scs_sdk_min.h"
@@ -152,6 +152,25 @@ void selftest(HMODULE dll) {
     const scs_telemetry_init_params_v100_t params = makeParams();
 
     CHECK(init(SCS_MAKE_VERSION(9, 9), &params) == SCS_RESULT_unsupported); // versao nao suportada
+
+    // Com o airbrake_audio.dll (nome antigo) ao lado, o plugin novo se recusa: os dois abririam o mesmo
+    // atalho e desviariam o mesmo Present. Um arquivo falso na pasta da DLL basta.
+    {
+        wchar_t path[MAX_PATH] = {};
+        GetModuleFileNameW(dll, path, MAX_PATH);
+        std::wstring legacy = path;
+        legacy = legacy.substr(0, legacy.find_last_of(L"\\/") + 1) + L"airbrake_audio.dll";
+        HANDLE f = CreateFileW(legacy.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+        CHECK(f != INVALID_HANDLE_VALUE);
+        if (f != INVALID_HANDLE_VALUE) {
+            CloseHandle(f);
+            g_log.clear();
+            CHECK(init(SCS_TELEMETRY_VERSION_1_01, &params) == SCS_RESULT_generic_error);
+            CHECK(g_log.find("airbrake_audio.dll") != std::string::npos);
+            DeleteFileW(legacy.c_str());
+        }
+    }
+
     CHECK(init(SCS_TELEMETRY_VERSION_1_01, &params) == SCS_RESULT_ok);
     CHECK(g_events.count(SCS_TELEMETRY_EVENT_frame_end) == 1);
     CHECK(g_channels.count("truck.input.brake") == 1 && g_channels.count("truck.speed") == 1);
@@ -231,7 +250,7 @@ void selftest(HMODULE dll) {
     frames(3);
 
     shutdown();
-    CHECK(g_log.find("[AirbrakeAudio]") != std::string::npos);
+    CHECK(g_log.find("[TrailerSounds]") != std::string::npos);
 }
 
 // ---- teste do painel dentro do jogo: janela DX11 de verdade; abre com Ctrl + =, tira "foto" da tela,
@@ -485,8 +504,8 @@ int overlayTest(HMODULE dll, const std::wstring &outPath, bool mouse) {
 int main(int argc, char **argv) {
     const std::string mode = argc >= 3 ? argv[2] : "";
     if (mode != "--selftest" && !(mode == "--overlay" && argc >= 4)) {
-        std::printf("Uso: fake_game <airbrake_audio.dll> --selftest\n"
-                    "     fake_game <airbrake_audio.dll> --overlay <foto.bmp> [--mouse]\n");
+        std::printf("Uso: fake_game <trailer_sounds.dll> --selftest\n"
+                    "     fake_game <trailer_sounds.dll> --overlay <foto.bmp> [--mouse]\n");
         return 2;
     }
     const std::wstring dir = makeTempDir();

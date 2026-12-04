@@ -45,13 +45,13 @@ std::string showSettingsApp() {
         PostMessageW(app, ipc::kMsgShowFromGame, reinterpret_cast<WPARAM>(game), 0);
         ShowWindow(app, IsIconic(app) ? SW_RESTORE : SW_SHOW);
         SetForegroundWindow(app);
-        return "Tela do Airbrake Audio aberta.";
+        return "Tela do Trailer Sounds aberta.";
     }
 
     const std::wstring dir = pluginDirectory();
-    const std::wstring exe = dir + L"AirbrakeAudio.exe";
+    const std::wstring exe = dir + L"TrailerSounds.exe";
     if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES)
-        return "AirbrakeAudio.exe nao esta na pasta plugins (junto da DLL); copie-o para la.";
+        return "TrailerSounds.exe nao esta na pasta plugins (junto da DLL); copie-o para la.";
 
     wchar_t cmd[1024];
     swprintf_s(cmd, L"\"%s\" --from-game %llu", exe.c_str(),
@@ -60,13 +60,13 @@ std::string showSettingsApp() {
     PROCESS_INFORMATION pi{};
     if (!CreateProcessW(exe.c_str(), cmd, nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi)) {
         char buf[96];
-        std::snprintf(buf, sizeof(buf), "Nao consegui abrir o AirbrakeAudio.exe (erro %lu).", GetLastError());
+        std::snprintf(buf, sizeof(buf), "Nao consegui abrir o TrailerSounds.exe (erro %lu).", GetLastError());
         return buf;
     }
     AllowSetForegroundWindow(pi.dwProcessId);
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
-    return "Abrindo a tela do Airbrake Audio.";
+    return "Abrindo a tela do Trailer Sounds.";
 }
 
 } // namespace aa

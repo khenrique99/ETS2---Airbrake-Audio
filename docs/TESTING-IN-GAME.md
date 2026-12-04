@@ -5,9 +5,9 @@ Record each result and paste it in the PR. Game: ETS2 1.62.x, Steam, 64-bit.
 ## Setup
 
 1. Extract the zip into `...\Euro Truck Simulator 2\bin\win_x64\plugins\`. You should get
-   `airbrake_audio.dll`, `airbrake_audio.ini`, `AirbrakeAudio.exe` and an `airbrake_audio\` folder with the three `.wav` files.
+   `trailer_sounds.dll`, `trailer_sounds.ini`, `TrailerSounds.exe` and an `trailer_sounds\` folder with the three `.wav` files.
 2. Start the game with `-nointro -developer` and accept the **"SDK features"** prompt.
-3. Open `Documents\Euro Truck Simulator 2\game.log.txt` and look for `[AirbrakeAudio] v... pronto`.
+3. Open `Documents\Euro Truck Simulator 2\game.log.txt` and look for `[TrailerSounds] v... pronto`.
    If you see `Sem som: ...`, the reason is on the same line (missing file, format, no device).
 
 ## Items
@@ -38,8 +38,8 @@ Record each result and paste it in the PR. Game: ETS2 1.62.x, Steam, 64-bit.
 | 22 | With the panel open, move the mouse and press game keys (W, A, S, D, the game's arrows) | The panel cursor follows the mouse; the truck and camera do not react | |
 | 23 | Panel open: **↑ ↓** pick a setting, **← →** change the value, **Tab** switches tab, **Ctrl + S** saves | Same as the mouse; the picked setting is highlighted | |
 | 24 | With the panel open, brake and listen while changing "Maximum volume" and "High-temperature sound from" | The sound changes live; the panel shows pedal, speed and the sound playing | |
-| 25 | **EN/PT** button in the panel; close and reopen | The language is remembered (it also applies to `AirbrakeAudio.exe`) | |
-| 26 | `mode = external` under `[ui]` in the `.ini`; restart and press **Ctrl + =** | The separate `AirbrakeAudio.exe` window opens, as before | |
+| 25 | **EN/PT** button in the panel; close and reopen | The language is remembered (it also applies to `TrailerSounds.exe`) | |
+| 26 | `mode = external` under `[ui]` in the `.ini`; restart and press **Ctrl + =** | The separate `TrailerSounds.exe` window opens, as before | |
 | 27 | With a trailer coupled, turn on the turn signal (and the hazards) | One beep each time the lamp lights; turning the signal off stops it | |
 | 28 | With no trailer coupled, turn on the turn signal | No beep | |
 | 29 | With the signal on, uncouple the trailer | The beep stops at once | |
@@ -57,5 +57,5 @@ Record each result and paste it in the PR. Game: ETS2 1.62.x, Steam, 64-bit.
 
 ## Without the game
 
-`AirbrakeAudio.exe --demo` simulates brake applications and answers commands like the plugin does.
+`TrailerSounds.exe --demo` simulates brake applications and answers commands like the plugin does.
 The window text is in Brazilian Portuguese by default; the **EN** button switches it to English.

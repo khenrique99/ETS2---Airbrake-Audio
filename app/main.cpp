@@ -1,11 +1,11 @@
-// Airbrake Audio - app externo.
+// Trailer Sounds - app externo.
 //
 // Janela com as metricas ao vivo (pedal, velocidade, tempo de freada, som tocando) e os ajustes
 // do plugin em controles deslizantes. Le status.json (escrito pelo plugin dentro do jogo) e manda
 // comandos em command.txt; nao toca no processo do jogo. Sem o jogo aberto, o modo demonstracao
 // simula freadas. Mesma identidade visual do Trailer Control (ui.h).
 //
-// Uso: AirbrakeAudio.exe [--demo]
+// Uso: TrailerSounds.exe [--demo]
 
 #include "model.h"
 #include "settings.h"
@@ -211,7 +211,7 @@ void openSettings() {
 void paintHeader(Painter &p, float w) {
     Gdiplus::SolidBrush hb(P.header);
     p.graphics().FillRectangle(&hb, 0.f, 0.f, w, S(56));
-    p.text(L"Airbrake Audio", RectF(S(20), 0, S(200), S(56)), S(18), P.headerText, true);
+    p.text(L"Trailer Sounds", RectF(S(20), 0, S(200), S(56)), S(18), P.headerText, true);
     if (!g.source->isDemo())
         p.text(std::wstring(tx(Txt::ReturnToGame)) + aa::hotkey::pretty(appHotkey()),
                RectF(S(186), 0, w - S(410), S(56)), S(12.5f), P.gray);
@@ -640,7 +640,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
     // So uma janela: se ja houver outra, traz para frente.
-    HANDLE mutex = CreateMutexW(nullptr, TRUE, L"Local\\ETS2AirbrakeAudioApp");
+    HANDLE mutex = CreateMutexW(nullptr, TRUE, L"Local\\ETS2TrailerSoundsApp");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         if (HWND other = FindWindowW(aa::ipc::kAppWindowClass, nullptr)) {
             ShowWindow(other, SW_RESTORE);
@@ -671,7 +671,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int show) {
 
     const UINT dpi = GetDpiForSystem();
     const int w = MulDiv(900, static_cast<int>(dpi), 96), h = MulDiv(680, static_cast<int>(dpi), 96);
-    HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"Airbrake Audio " AIRBRAKE_AUDIO_VERSION_W, WS_OVERLAPPEDWINDOW,
+    HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"Trailer Sounds " TRAILER_SOUNDS_VERSION_W, WS_OVERLAPPEDWINDOW,
                                 CW_USEDEFAULT, CW_USEDEFAULT, w, h, nullptr, nullptr, inst, nullptr);
     if (!hwnd) return 1;
 

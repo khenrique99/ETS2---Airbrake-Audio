@@ -5,9 +5,9 @@ Marque o resultado de cada item e cole no PR. Jogo: ETS2 1.62.x, Steam, 64 bits.
 ## Preparação
 
 1. Extraia o zip em `...\Euro Truck Simulator 2\bin\win_x64\plugins\`. Devem ficar lá:
-   `airbrake_audio.dll`, `airbrake_audio.ini`, `AirbrakeAudio.exe` e a pasta `airbrake_audio\` com os três `.wav`.
+   `trailer_sounds.dll`, `trailer_sounds.ini`, `TrailerSounds.exe` e a pasta `trailer_sounds\` com os três `.wav`.
 2. Abra o jogo com `-nointro -developer` e aceite o aviso de **"SDK features"**.
-3. Abra `Documentos\Euro Truck Simulator 2\game.log.txt` e procure `[AirbrakeAudio] v... pronto`.
+3. Abra `Documentos\Euro Truck Simulator 2\game.log.txt` e procure `[TrailerSounds] v... pronto`.
    Se aparecer `Sem som: ...`, o motivo vem na mesma linha (arquivo faltando, formato, sem dispositivo).
 
 ## Itens
@@ -38,8 +38,8 @@ Marque o resultado de cada item e cole no PR. Jogo: ETS2 1.62.x, Steam, 64 bits.
 | 22 | Com o painel aberto, mexer o mouse e apertar teclas do jogo (W, A, S, D, setas do jogo) | O cursor do painel segue o mouse; o caminhão e a câmera não reagem | |
 | 23 | Painel aberto: **↑ ↓** escolhem o ajuste, **← →** mudam o valor, **Tab** troca de aba, **Ctrl + S** salva | Igual ao mouse; o ajuste escolhido fica destacado | |
 | 24 | Com o painel aberto, frear e ouvir enquanto muda "Volume máximo" e "Som de temperatura alta a partir de" | O som muda ao vivo; o painel mostra pedal, velocidade e o som tocando | |
-| 25 | Botão **EN/PT** no painel; fechar e reabrir | O idioma é lembrado (também vale para o `AirbrakeAudio.exe`) | |
-| 26 | `mode = external` em `[ui]` no `.ini`; reiniciar e apertar **Ctrl + =** | Abre a janela separada `AirbrakeAudio.exe`, como antes | |
+| 25 | Botão **EN/PT** no painel; fechar e reabrir | O idioma é lembrado (também vale para o `TrailerSounds.exe`) | |
+| 26 | `mode = external` em `[ui]` no `.ini`; reiniciar e apertar **Ctrl + =** | Abre a janela separada `TrailerSounds.exe`, como antes | |
 | 27 | Com carreta engatada, ligar a seta (e o pisca-alerta) | Um apito a cada acendida da luz; ao desligar a seta, para | |
 | 28 | Sem reboque engatado, ligar a seta | Sem apito | |
 | 29 | Com a seta ligada, soltar a carreta | O apito para na hora | |
@@ -57,4 +57,4 @@ Marque o resultado de cada item e cole no PR. Jogo: ETS2 1.62.x, Steam, 64 bits.
 
 ## Sem o jogo
 
-`AirbrakeAudio.exe --demo` simula freadas e responde aos comandos como o plugin.
+`TrailerSounds.exe --demo` simula freadas e responde aos comandos como o plugin.

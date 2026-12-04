@@ -11,7 +11,7 @@ namespace aa::app {
 // ------------------------------------------------------------------ janela: so o atalho
 //
 // Mostra o atalho atual; "Alterar" entra no modo de captura: a proxima combinacao apertada
-// vira o atalho (Esc cancela). Salvar grava [ui] hotkey no airbrake_audio.ini.
+// vira o atalho (Esc cancela). Salvar grava [ui] hotkey no trailer_sounds.ini.
 
 namespace {
 
@@ -172,7 +172,7 @@ bool showSettingsDialog(HWND owner, const std::wstring &configPath, Lang lang) {
         wc.hInstance = GetModuleHandleW(nullptr);
         wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
         wc.hbrBackground = GetSysColorBrush(COLOR_WINDOW);
-        wc.lpszClassName = L"ETS2AirbrakeAudioSettings";
+        wc.lpszClassName = L"ETS2TrailerSoundsSettings";
         RegisterClassExW(&wc);
         registered = true;
     }
@@ -190,7 +190,7 @@ bool showSettingsDialog(HWND owner, const std::wstring &configPath, Lang lang) {
     RECT orc;
     GetWindowRect(owner, &orc);
     const int w = rc.right - rc.left, h = rc.bottom - rc.top;
-    dlg.hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"ETS2AirbrakeAudioSettings", tx(Txt::DlgTitle),
+    dlg.hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"ETS2TrailerSoundsSettings", tx(Txt::DlgTitle),
                                WS_CAPTION | WS_SYSMENU, orc.left + ((orc.right - orc.left) - w) / 2,
                                orc.top + ((orc.bottom - orc.top) - h) / 2, w, h, owner, nullptr, nullptr, nullptr);
     build();

@@ -317,7 +317,7 @@ void handleKeys(PanelHost &host, Context &ctx, const PanelSnapshot &st) {
 
 void paintHeader(const Painter &p, const Context &ctx, const Rect &r, const PanelSnapshot &st) {
     fillRound(p, Rect{r.x, r.y, r.w, p.S(56)}, p.S(10), kHeader, ImDrawFlags_RoundCornersTop);
-    text(p, p.f.title, "Airbrake Audio", Rect{r.x + p.S(20), r.y, p.S(180), p.S(56)}, kWhite);
+    text(p, p.f.title, "Trailer Sounds", Rect{r.x + p.S(20), r.y, p.S(180), p.S(56)}, kWhite);
     text(p, p.f.tiny, tx(ctx, Txt::ReturnToGame) + ipc::narrow(hotkey::pretty(st.config.hotkey)),
          Rect{r.x + p.S(196), r.y, r.w - p.S(430), p.S(56)}, kGray);
     const bool paused = st.paused;
@@ -497,7 +497,7 @@ void paintFooter(const Painter &p, Context &ctx, const Rect &r, const PanelSnaps
         ctx.prefs.save();
     }
 
-    const std::string left = std::string("plugin " AIRBRAKE_AUDIO_VERSION "  \xC2\xB7  ") +
+    const std::string left = std::string("plugin " TRAILER_SOUNDS_VERSION "  \xC2\xB7  ") +
                              tx(ctx, st.unsaved ? Txt::Unsaved : Txt::AllSaved);
     const float w = x - r.x - p.S(12);
     text(p, st.unsaved ? p.f.bold : p.f.regular, left, Rect{r.x, r.y + p.S(4), w, p.S(22)},
@@ -570,7 +570,7 @@ void draw(const PanelSnapshot &st, PanelHost &host, Context &ctx, const Fonts &f
                                    ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
                                    ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoNav;
     ImGui::SetNextWindowFocus();
-    ImGui::Begin("##airbrake_audio", nullptr, flags);
+    ImGui::Begin("##trailer_sounds", nullptr, flags);
     ImGui::PushFont(fonts.regular);
 
     Painter p{ImGui::GetWindowDrawList(), fonts, scale};

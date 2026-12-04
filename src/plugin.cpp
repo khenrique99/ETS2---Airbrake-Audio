@@ -1,4 +1,4 @@
-// Airbrake Audio: plugin de telemetria para Euro Truck Simulator 2 / American Truck Simulator.
+// Trailer Sounds: plugin de telemetria para Euro Truck Simulator 2 / American Truck Simulator.
 //
 // SO LEITURA. Le o pedal de freio e a velocidade pelo SCS Telemetry SDK oficial e toca som.
 // Nao muda temperatura do freio, forca de frenagem nem fisica, e nunca toca na memoria do
@@ -7,16 +7,18 @@
 // Aqui ficam so as entradas do SDK e a ligacao entre os componentes:
 //   BrakeSounds (logica)  ->  AudioEngine (XAudio2)
 //   BlinkerAlarm (logica) ->  AudioEngine (alarme sonoro da seta)
-//   AppBridge (thread)    <->  painel dentro do jogo (Overlay) ou AirbrakeAudio.exe (status.json / command.txt)
+//   AppBridge (thread)    <->  painel dentro do jogo (Overlay) ou TrailerSounds.exe (status.json / command.txt)
 #include "app_bridge.h"
 #include "app_launcher.h"
 #include "audio_engine.h"
 #include "blinker_alarm.h"
 #include "brake_sounds.h"
 #include "config.h"
+#include "legacy_install.h"
 #include "log.h"
 #include "overlay/overlay.h"
 #include "scs_sdk_min.h"
+#include "shared/ipc.h"
 #include "version.h"
 
 #include <objbase.h>
@@ -49,11 +51,28 @@ struct Plugin {
 };
 
 // Atalho (thread do teclado): abre/fecha o painel dentro do jogo; se ele nao estiver disponivel
-// (modo external, jogo fora do DirectX 11, TruckersMP) abre o AirbrakeAudio.exe.
+// (modo external, jogo fora do DirectX 11, TruckersMP) abre o TrailerSounds.exe.
 void onHotkey() {
     Overlay &overlay = Overlay::instance();
     if (overlay.active()) overlay.toggle();
     else log::info("%s", showSettingsApp().c_str());
+}
+
+// Quem vem do Airbrake Audio: copia os ajustes do airbrake_audio.ini para o trailer_sounds.ini (uma vez).
+void migrateLegacyIni(const std::wstring &directory, const std::wstring &iniPath) {
+    std::string oldText;
+    if (!ipc::readAll(directory + legacy::kIniName, oldText)) return;
+    std::string newText;
+    ipc::readAll(iniPath, newText);
+    const std::string migrated = legacy::migrateIni(newText, oldText);
+    if (migrated.empty()) return;
+    if (ipc::writeAtomic(iniPath, migrated)) log::info("Ajustes copiados do airbrake_audio.ini antigo.");
+    else log::warn("Nao consegui copiar os ajustes do airbrake_audio.ini (pasta protegida?).");
+}
+
+// O plugin antigo e este abririam o mesmo atalho e desviariam o mesmo Present: so um pode rodar.
+bool legacyPluginPresent(const std::wstring &directory) {
+    return GetFileAttributesW((directory + legacy::kDllName).c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 // Alocado no heap de proposito: um objeto estatico juntaria as threads no descarregamento da
@@ -183,10 +202,19 @@ scs_result_t scs_telemetry_init(const scs_u32_t version,
     if (g_plugin) return SCS_RESULT_generic_error;
     log::init(params->common.log);
 
+    const std::wstring directory = pluginDirectory();
+    const std::wstring iniPath = directory + L"trailer_sounds.ini";
+    migrateLegacyIni(directory, iniPath);
+    if (legacyPluginPresent(directory)) {
+        log::error("Achei o airbrake_audio.dll (nome antigo) na pasta plugins. Apague airbrake_audio.dll, "
+                   "airbrake_audio.ini e a pasta airbrake_audio: o Trailer Sounds substitui o plugin antigo "
+                   "(seus ajustes ja foram copiados). Trailer Sounds desligado.");
+        log::shutdown();
+        return SCS_RESULT_generic_error;
+    }
+
     auto *p = new Plugin;
     g_plugin = p;
-    const std::wstring directory = pluginDirectory();
-    const std::wstring iniPath = directory + L"airbrake_audio.ini";
     p->config = loadConfig(iniPath);
     p->sounds.applyConfig(p->config);
     p->blinker.reset(p->config);
@@ -196,7 +224,8 @@ scs_result_t scs_telemetry_init(const scs_u32_t version,
 
     // Sem som (arquivo faltando, sem dispositivo) o plugin continua: a tela mostra o motivo.
     std::string soundError;
-    const bool soundsLoaded = p->audio.init(p->config, directory + L"airbrake_audio\\", soundError);
+    const bool soundsLoaded =
+        p->audio.init(p->config, directory + L"trailer_sounds\\", directory + legacy::kSoundFolder, soundError);
     if (!soundsLoaded) log::error("Sem som: %s", soundError.c_str());
 
     if (!registerTelemetry(*params, *p)) {
@@ -212,7 +241,7 @@ scs_result_t scs_telemetry_init(const scs_u32_t version,
     // So silencia quando o jogo avisar que pausou (comportamento validado no jogo desde a 0.1).
     p->paused = false;
     p->metrics.paused = false;
-    log::info("v" AIRBRAKE_AUDIO_VERSION " pronto (ganho %.1f dB, freio=%ls, ar=%ls, atalho %s)", p->config.boostDb,
+    log::info("v" TRAILER_SOUNDS_VERSION " pronto (ganho %.1f dB, freio=%ls, ar=%ls, atalho %s)", p->config.boostDb,
               p->config.brakeFile.c_str(), p->config.airFile.c_str(),
               p->config.appEnabled ? p->config.hotkey.c_str() : "desligado");
     return SCS_RESULT_ok;

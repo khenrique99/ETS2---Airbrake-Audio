@@ -5,6 +5,7 @@
 #include "command_inbox.h"
 #include "config.h"
 #include "json.h"
+#include "legacy_install.h"
 #include "model.h"
 #include "settings_commands.h"
 #include "shared/hotkey_combo.h"
@@ -170,7 +171,7 @@ void testConfig() {
     c = aa::configFromIni("[ui]\nhotkey=banana\n");
     CHECK(c.hotkey == "CTRL+PLUS");                // invalido -> padrao
 
-    // painel: dentro do jogo por padrao; "external" (ou "externo") volta para o AirbrakeAudio.exe
+    // painel: dentro do jogo por padrao; "external" (ou "externo") volta para o TrailerSounds.exe
     CHECK(d.inGamePanel && aa::configFromIni("").inGamePanel);
     CHECK(aa::configFromIni("[ui]\nmode=game\n").inGamePanel);
     CHECK(!aa::configFromIni("[ui]\nmode=external\n").inGamePanel);
@@ -613,6 +614,29 @@ void testJsonAndModel() {
     CHECK(!d.unsaved);
 }
 
+// Quem vem do Airbrake Audio (airbrake_audio.ini) leva os ajustes para o trailer_sounds.ini, uma vez so.
+void testLegacyMigration() {
+    const std::string fresh = "; novo\n[brake]\n; nota\nvolume_max=1.00\nfile=brake_loop.wav\n[ui]\nhotkey=CTRL+PLUS\n";
+    const std::string old = "[brake]\nvolume_max=0.5\nfile=meu_freio.wav\n[air_release]\nvolume=0.3\n[ui]\nweb_ui=off\n"
+                            "hotkey=CTRL+F9\n";
+    const std::string migrated = aa::legacy::migrateIni(fresh, old);
+    CHECK(!migrated.empty());
+    CHECK(migrated.find("; novo") != std::string::npos && migrated.find("; nota") != std::string::npos); // comentarios
+    const aa::Config c = aa::configFromIni(migrated);
+    CHECK(approx(c.volMax, 0.5) && approx(c.airVolume, 0.3));
+    CHECK(c.brakeFile == L"meu_freio.wav" && c.hotkey == "CTRL+F9" && !c.appEnabled); // texto e nome da 1.x
+    CHECK(approx(c.blinkerVolume, 0.6)); // o antigo nao tinha seta: fica o padrao
+    CHECK(aa::ini::get(migrated, "meta", "migrated_from") == "airbrake_audio");
+
+    // so uma vez: depois do marcador, o .ini novo manda (o usuario pode ter mudado de novo)
+    CHECK(aa::legacy::migrateIni(migrated, old).empty());
+    CHECK(aa::legacy::migrateIni(fresh, "").empty()); // sem .ini antigo: nada a fazer
+    // antigo com seta (versao que ja tinha [blinker]) tambem vem
+    const std::string withBlinker = aa::legacy::migrateIni(fresh, "[blinker]\nvolume=0.2\nfile=apito.wav\n");
+    CHECK(approx(aa::configFromIni(withBlinker).blinkerVolume, 0.2) &&
+          aa::configFromIni(withBlinker).blinkerFile == L"apito.wav");
+}
+
 void testIni() {
     const std::string ini = "[a]\nx = 1 ; c\n";
     CHECK(aa::ini::get(ini, "a", "x") == "1");
@@ -631,6 +655,7 @@ int main() {
     testBlinkerAlarm();
     testCommands();
     testJsonAndModel();
+    testLegacyMigration();
     testIni();
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
