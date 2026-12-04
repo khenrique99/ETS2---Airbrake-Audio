@@ -24,6 +24,11 @@ public:
     virtual void airStop() = 0;
     virtual float airSeconds() const = 0;
 
+    // Alarme da seta: um apito por chamada (recomeca se ainda estiver tocando). Fora do ganho
+    // (setBoost): o volume e o da voz.
+    virtual void blinkerPlay(float volume) = 0;
+    virtual void blinkerStop() = 0;
+
     // Recalcula o ganho dos sons. Todos os sons precisam estar parados.
     virtual void setBoost(float gainDb) = 0;
 };

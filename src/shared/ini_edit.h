@@ -1,6 +1,6 @@
 #pragma once
 // Edicao de .ini preservando comentarios e a ordem das linhas. Usado pela tela de
-// configuracoes do app para mexer no airbrake_audio.ini do plugin.
+// configuracoes do app para mexer no trailer_sounds.ini do plugin.
 #include <string>
 #include <vector>
 

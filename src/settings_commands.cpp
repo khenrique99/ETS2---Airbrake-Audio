@@ -14,7 +14,7 @@ CommandOutcome setField(const Command &cmd, Config &config) {
     if (cmd.args.size() != 2) return fail("Uso: definir <ajuste> <valor>");
     const FloatField *field = findField(cmd.args[0]);
     if (!field) return fail("Ajuste desconhecido: " + cmd.args[0]);
-    if (!field->live) return fail(cmd.args[0] + " so vale ao reiniciar o jogo: edite o airbrake_audio.ini");
+    if (!field->live) return fail(cmd.args[0] + " so vale ao reiniciar o jogo: edite o trailer_sounds.ini");
     float value = 0.0f;
     if (!parseNumber(cmd.args[1], value)) return fail("Valor invalido: " + cmd.args[1]);
 

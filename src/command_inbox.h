@@ -4,7 +4,7 @@
 
 namespace aa {
 
-// Comando vindo do app (Documentos\ETS2AirbrakeAudio\command.txt). Ver shared/ipc.h.
+// Comando vindo do app (Documentos\ETS2TrailerSounds\command.txt). Ver shared/ipc.h.
 struct Command {
     long long seq = 0;
     std::string action;            // ex.: "definir"

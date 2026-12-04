@@ -12,6 +12,47 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and the proje
 
 ## [Unreleased]
 
+### Renomeado / Renamed
+
+- **Airbrake Audio agora é Trailer Sounds**: o plugin deixou de ser só de freio e concentra os sons do Kelvin (freio, saída de ar, alarme da seta). Repositório `ETS2---Trailer-Sounds`; arquivos `trailer_sounds.dll`, `trailer_sounds.ini`, `TrailerSounds.exe`, pasta `trailer_sounds\` e `Documentos\ETS2TrailerSounds`; log `[TrailerSounds]`. Na primeira execução o plugin **copia os ajustes** do `airbrake_audio.ini` antigo (uma vez), acha WAV próprios na pasta `airbrake_audio\` e **se recusa a ligar** se o `airbrake_audio.dll` antigo ainda estiver na pasta `plugins` (os dois disputariam o atalho e o desvio do `Present`). Passos no README. A variável de teste passou a `TRAILER_SOUNDS_IPC_DIR`.
+  / **Airbrake Audio is now Trailer Sounds**: the plugin is no longer brake-only and gathers Kelvin's sounds (brake, air release, turn-signal alarm). Repository `ETS2---Trailer-Sounds`; files `trailer_sounds.dll`, `trailer_sounds.ini`, `TrailerSounds.exe`, `trailer_sounds\` folder and `Documents\ETS2TrailerSounds`; log tag `[TrailerSounds]`. On first run the plugin **copies the settings** from the old `airbrake_audio.ini` (once), finds custom WAVs in the `airbrake_audio\` folder, and **refuses to start** if the old `airbrake_audio.dll` is still in `plugins` (the two would fight over the shortcut and the `Present` detour). Steps in the README. The test variable is now `TRAILER_SOUNDS_IPC_DIR`.
+
+### Adicionado / Added
+
+- **Alarme sonoro da seta**, que vinha do Trailer Control: um apito a cada acendida da luz da seta ou do pisca-alerta enquanto houver reboque engatado. Agora usa o motor de áudio (XAudio2) do plugin: volume por voz e WAV próprio opcional (`[blinker] file`), em vez do `PlaySound` do Windows. Aba **Seta** no painel e no `TrailerSounds.exe`, com volume (`[blinker] volume`, **0 = desligado**) e uma prévia ao ajustar. Lê os canais `truck.light.lblinker`/`rblinker` e `trailer.0.connected` (com `trailer.connected` de reserva); sem eles, só o alarme deixa de tocar. Lógica testada sem o jogo; falta ouvir no ETS2.
+  / **Turn-signal sound alarm**, moved here from Trailer Control: one beep each time the turn-signal or hazard lamp lights while a trailer is coupled. It now uses the plugin's audio engine (XAudio2): per-voice volume and an optional custom WAV (`[blinker] file`), instead of Windows `PlaySound`. A **Turn signal** tab in the panel and in `TrailerSounds.exe`, with volume (`[blinker] volume`, **0 = off**) and a preview while adjusting. It reads the `truck.light.lblinker`/`rblinker` and `trailer.0.connected` channels (with `trailer.connected` as a fallback); without them, only the alarm stops playing. Logic tested without the game; not yet heard in ETS2.
+
+### Mudou / Changed
+
+- Quem usava `alarme_seta`/volume no `trailer_control.ini` precisa ajustar o `[blinker]` do `airbrake_audio.ini` (o padrão é ligado, 60%, como era no Trailer Control).
+  / If you used `alarme_seta`/volume in `trailer_control.ini`, set `[blinker]` in `airbrake_audio.ini` instead (default is on, 60%, as it was in Trailer Control).
+
+### Corrigido / Fixed
+
+- **Painel dentro do jogo** (beta): o desenho do painel e o tratamento de teclado/mouse da janela do jogo agora capturam exceções C++ e falhas do Windows; em vez de derrubar o jogo, o painel desliga naquela sessão e o motivo vai para o `game.log.txt`. A inicialização do painel registra cada etapa no log, para diagnosticar o fechamento do jogo ao apertar o atalho.
+  / **In-game panel** (beta): panel drawing and the game window's keyboard/mouse handling now catch C++ exceptions and Windows faults; instead of taking the game down, the panel turns off for that session and the reason goes to `game.log.txt`. Panel startup logs each step, to diagnose the game closing when the shortcut is pressed.
+
+## [2.2.0-beta-experimental] - 2026-11-27
+
+**Português:** a tela de ajustes agora abre **dentro do jogo**, como no Trailer Control (beta).
+
+**English:** the settings screen now opens **inside the game**, like in Trailer Control (beta).
+
+### Adicionado / Added
+
+- **Painel dentro do jogo** (beta): **Ctrl + =** abre o painel por cima da imagem do ETS2, sem tirar o jogo de primeiro plano. Desenhado com Dear ImGui (MIT) por um desvio no `Present` do DirectX 11 (tabela de funções do `dxgi.dll`; nenhum código do exe do jogo é alterado e nada é lido da memória). Com ele aberto, mouse e teclado vão só para o painel (o jogo segue rodando atrás); **Esc**, **Fechar** ou o atalho fecham; setas, Tab e Ctrl + S são a alternativa ao mouse. Mesmo visual e funções do app externo: pedal, velocidade, tempo de freada, som tocando, ajustes por aba, Salvar, Restaurar padrão e PT/EN.
+  / **In-game panel** (beta): **Ctrl + =** opens the panel over the ETS2 image without taking the game out of the foreground. Drawn with Dear ImGui (MIT) through a detour on DirectX 11's `Present` (the `dxgi.dll` function table; no game exe code is modified and nothing is read from memory). While open, mouse and keyboard go only to the panel (the game keeps running behind it); **Esc**, **Close** or the shortcut closes it; arrows, Tab and Ctrl + S replace the mouse. Same look and features as the external app: pedal, speed, brake time, sound playing, settings by tab, Save, Restore defaults and PT/EN.
+- `[ui] mode = game | external` no `.ini`. Se o desvio não instalar (jogo fora do DX11, erro) o plugin abre o `AirbrakeAudio.exe` sozinho; desligado no TruckersMP.
+  / `[ui] mode = game | external` in the `.ini`. If the detour cannot install (game not on DX11, error) the plugin opens `AirbrakeAudio.exe` by itself; off on TruckersMP.
+- `fake_game --overlay [--mouse]`: janela DirectX 11 de verdade que abre o painel, tira fotos, ajusta controles por teclado, clique e arrasto e confere o `status.json`. Testado **só com o jogo falso**; falta o ETS2 de verdade.
+  / `fake_game --overlay [--mouse]`: a real DirectX 11 window that opens the panel, takes photos, adjusts controls by keyboard, click and drag and checks `status.json`. Tested **only with the fake game**; the real ETS2 is still missing.
+- `THIRD-PARTY-NOTICES.txt` (licença do Dear ImGui) junto da release. / `THIRD-PARTY-NOTICES.txt` (Dear ImGui license) shipped with the release.
+
+### Alterado / Changed
+
+- O idioma e a aba do painel ficam no `app.ini` (`Documentos\ETS2AirbrakeAudio`), compartilhados com o `AirbrakeAudio.exe`. / The panel's language and tab live in `app.ini` (`Documents\ETS2AirbrakeAudio`), shared with `AirbrakeAudio.exe`.
+- O `AppBridge` atende também os comandos do painel (mesma lógica do `command.txt`), e o CMake baixa o Dear ImGui na primeira configuração. / `AppBridge` also serves the panel's commands (same logic as `command.txt`), and CMake downloads Dear ImGui on the first configure.
+
 ## [2.1.0] - 2026-11-26
 
 **Português:** o freio passa a ter dois sons (temperatura baixa e alta, conforme a força no pedal) e a saída de ar só toca depois de uma freada forte.

@@ -35,6 +35,7 @@ const FloatField kFields[] = {
     {"air_release", "min_brake_time_ms", &Config::airMinHoldMs, 0.0f, 10000.0f},
     {"air_release", "cooldown_ms", &Config::airCooldownMs, 0.0f, 60000.0f},
     {"air_release", "min_high_time_s", &Config::airMinHighS, 0.0f, 60.0f},
+    {"blinker", "volume", &Config::blinkerVolume, 0.0f, 1.0f},
     {"trigger", "threshold_on", &Config::thresholdOn, 0.01f, 0.9f},
     {"trigger", "threshold_off", &Config::thresholdOff, 0.0f, 0.9f},
 };
@@ -101,9 +102,16 @@ Config configFromIni(const std::string &iniText) {
     const std::string air = ini::get(iniText, "air_release", "file");
     if (!air.empty()) c.airFile = ipc::widen(air);
 
+    const std::string blinker = ini::get(iniText, "blinker", "file");
+    if (!blinker.empty()) c.blinkerFile = ipc::widen(blinker);
+
     std::string app = ini::get(iniText, "ui", "app");
     if (app.empty()) app = ini::get(iniText, "ui", "web_ui"); // nome da 1.x
     c.appEnabled = app.empty() || !isOff(app);
+
+    // Aceita tambem os nomes em portugues do Trailer Control (jogo / externo).
+    const std::string mode = lower(ini::get(iniText, "ui", "mode"));
+    c.inGamePanel = !(mode == "external" || mode == "externo");
 
     hotkey::Combo combo;
     const std::string key = ini::get(iniText, "ui", "hotkey");

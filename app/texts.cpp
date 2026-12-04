@@ -38,6 +38,7 @@ const Pair kTexts[] = {
     {L"Freio", L"Brake"},
     {L"Saída de ar", L"Air release"},
     {L"Geral", L"General"},
+    {L"Seta", L"Turn signal"},
     {L"Restaurar padrão", L"Restore defaults"},
     {L"Salvar", L"Save"},
     {L"alterações não salvas", L"unsaved changes"},
@@ -48,13 +49,16 @@ const Pair kTexts[] = {
     {L"Sempre no topo", L"Always on top"},
     {L"Sem som: ", L"No sound: "},
     {L"Sem resposta do plugin (o jogo está aberto?).", L"No reply from the plugin (is the game running?)."},
-    {L"Não foi possível gravar o comando na pasta Documentos\\ETS2AirbrakeAudio.",
-     L"Could not write the command to Documents\\ETS2AirbrakeAudio."},
+    {L"Não foi possível gravar o comando na pasta Documentos\\ETS2TrailerSounds.",
+     L"Could not write the command to Documents\\ETS2TrailerSounds."},
     {L"Modo demonstração: nada é enviado ao jogo.", L"Demo mode: nothing is sent to the game."},
     {L"Atalho salvo.", L"Shortcut saved."},
     {L"Atalho salvo. Vale na próxima vez que o jogo abrir.", L"Shortcut saved. It applies the next time the game starts."},
+    {L"Fechar", L"Close"},
+    {L"Setas escolhem e ajustam  ·  Tab muda de aba  ·  Ctrl + S salva",
+     L"Arrows pick and adjust  ·  Tab switches tab  ·  Ctrl + S saves"},
     {L"Configurações", L"Settings"},
-    {L"Atalho no jogo para abrir o Airbrake Audio", L"In-game shortcut that opens Airbrake Audio"},
+    {L"Atalho no jogo para abrir o Trailer Sounds", L"In-game shortcut that opens Trailer Sounds"},
     {L"Aperte a combinação…", L"Press the combination…"},
     {L"Clique em Alterar e aperte a combinação de teclas que quiser.",
      L"Click Change and press the key combination you want."},
@@ -64,8 +68,8 @@ const Pair kTexts[] = {
     {L"Alterar…", L"Change…"},
     {L"Cancelar captura", L"Cancel capture"},
     {L"Usar o padrão (Ctrl + =)", L"Use the default (Ctrl + =)"},
-    {L"Abra o jogo com o plugin uma vez para a tela achar o airbrake_audio.ini.",
-     L"Start the game with the plugin once so this window can find airbrake_audio.ini."},
+    {L"Abra o jogo com o plugin uma vez para a tela achar o trailer_sounds.ini.",
+     L"Start the game with the plugin once so this window can find trailer_sounds.ini."},
     {L"Cancelar", L"Cancel"},
     {L"Salvar", L"Save"},
     {L"Não consegui gravar o arquivo. A pasta do jogo pode estar protegida: edite \"hotkey\" no .ini à mão.",
@@ -94,12 +98,23 @@ const FieldMeta kMetas[] = {
     {"air_release.min_high_time_s", Tab::Air, L"Só toca após no som alto", L"Only after high sound for", L"s", 1, 0.5,
      1},
     {"output.boost_db", Tab::General, L"Ganho (boost)", L"Gain (boost)", L"dB", 1, 0.5, 1},
+    {"blinker.volume", Tab::Blinker, L"Alarme da seta (0 = desligado)", L"Turn-signal alarm (0 = off)", L"%", 100, 1,
+     0},
     {"trigger.threshold_on", Tab::General, L"Pedal: começa a frear acima de", L"Pedal: braking starts above", L"%", 100,
      1, 0},
     {"trigger.threshold_off", Tab::General, L"Pedal: solto abaixo de", L"Pedal: released below", L"%", 100, 1, 0},
 };
 
 } // namespace
+
+Txt tabLabel(Tab tab) {
+    switch (tab) {
+    case Tab::Brake: return Txt::TabBrake;
+    case Tab::Air: return Txt::TabAir;
+    case Tab::Blinker: return Txt::TabBlinker;
+    default: return Txt::TabGeneral;
+    }
+}
 
 const wchar_t *T(Lang lang, Txt id) {
     const Pair &p = kTexts[static_cast<size_t>(id)];

@@ -15,7 +15,7 @@ struct StatusInfo {
 
     const Config *config = nullptr; // ajustes atuais (podem ainda nao estar salvos)
     bool unsaved = false;
-    std::string configPath; // airbrake_audio.ini (UTF-8): a tela de Configuracoes grava o atalho la
+    std::string configPath; // trailer_sounds.ini (UTF-8): a tela de Configuracoes grava o atalho la
     bool soundsLoaded = true;
     std::string soundError;
 
@@ -27,7 +27,7 @@ struct StatusInfo {
 // Monta o status.json (ver shared/ipc.h). Puro: usado pelos testes.
 std::string statusJson(const StatusInfo &info, unsigned long long timestampMs);
 
-// Grava Documentos\ETS2AirbrakeAudio\status.json.
+// Grava Documentos\ETS2TrailerSounds\status.json.
 void writeStatus(const StatusInfo &info);
 
 } // namespace aa

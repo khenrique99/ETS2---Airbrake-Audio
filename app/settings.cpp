@@ -8,46 +8,10 @@
 
 namespace aa::app {
 
-namespace {
-
-std::wstring prefsPath() {
-    const std::wstring d = ipc::folder();
-    return d.empty() ? d : d + L"\\app.ini";
-}
-
-Lang systemLang() { return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_PORTUGUESE ? Lang::Pt : Lang::En; }
-
-} // namespace
-
-void AppPrefs::load() {
-    lang = systemLang();
-    std::string text;
-    if (!ipc::readAll(prefsPath(), text)) return;
-    const std::string l = ini::get(text, "app", "idioma");
-    if (l == "pt") lang = Lang::Pt;
-    if (l == "en") lang = Lang::En;
-    topmost = ini::get(text, "app", "sempre_no_topo") == "1";
-    tab = std::atoi(ini::get(text, "app", "aba").c_str());
-    if (tab < 0 || tab > 2) tab = 0;
-    lastConfigPath = ipc::widen(ini::get(text, "app", "ultimo_config"));
-}
-
-bool AppPrefs::save() const {
-    const std::wstring path = prefsPath();
-    if (path.empty()) return false;
-    std::string text;
-    ipc::readAll(path, text);
-    text = ini::apply(text, {{"app", "idioma", lang == Lang::Pt ? "pt" : "en"},
-                             {"app", "sempre_no_topo", topmost ? "1" : "0"},
-                             {"app", "aba", std::to_string(tab)},
-                             {"app", "ultimo_config", ipc::narrow(lastConfigPath)}});
-    return ipc::writeAtomic(path, text);
-}
-
 // ------------------------------------------------------------------ janela: so o atalho
 //
 // Mostra o atalho atual; "Alterar" entra no modo de captura: a proxima combinacao apertada
-// vira o atalho (Esc cancela). Salvar grava [ui] hotkey no airbrake_audio.ini.
+// vira o atalho (Esc cancela). Salvar grava [ui] hotkey no trailer_sounds.ini.
 
 namespace {
 
@@ -208,7 +172,7 @@ bool showSettingsDialog(HWND owner, const std::wstring &configPath, Lang lang) {
         wc.hInstance = GetModuleHandleW(nullptr);
         wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
         wc.hbrBackground = GetSysColorBrush(COLOR_WINDOW);
-        wc.lpszClassName = L"ETS2AirbrakeAudioSettings";
+        wc.lpszClassName = L"ETS2TrailerSoundsSettings";
         RegisterClassExW(&wc);
         registered = true;
     }
@@ -226,7 +190,7 @@ bool showSettingsDialog(HWND owner, const std::wstring &configPath, Lang lang) {
     RECT orc;
     GetWindowRect(owner, &orc);
     const int w = rc.right - rc.left, h = rc.bottom - rc.top;
-    dlg.hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"ETS2AirbrakeAudioSettings", tx(Txt::DlgTitle),
+    dlg.hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME, L"ETS2TrailerSoundsSettings", tx(Txt::DlgTitle),
                                WS_CAPTION | WS_SYSMENU, orc.left + ((orc.right - orc.left) - w) / 2,
                                orc.top + ((orc.bottom - orc.top) - h) / 2, w, h, owner, nullptr, nullptr, nullptr);
     build();
