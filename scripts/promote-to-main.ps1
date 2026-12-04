@@ -8,7 +8,7 @@
   Com -Version cria a tag v<versao>+ets2.<jogo> (mesmo padrao do Trailer Control; sem tag simples vX.Y.Z).
 
 .EXAMPLE
-  ./scripts/promote-to-main.ps1 -Version 2.0.0 -Game 1.62
+  ./scripts/promote-to-main.ps1 -Version 1.0.0 -Game 1.62.x
 #>
 param(
     [string]$Version,
@@ -17,7 +17,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($Version -and -not $Game) { throw "Informe -Game (versao do jogo, ex.: 1.62) junto com -Version." }
+if ($Version -and -not $Game) { throw "Informe -Game (versao do jogo, ex.: 1.62.x) junto com -Version." }
+if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+$') { throw "-Version deve ser X.Y.Z, sem sufixo (experimental nao passa pela main): $Version" }
+if ($Game -and $Game -notmatch '^\d+\.\d+\.x$') { throw "-Game deve ser major.minor + '.x' (ex.: 1.62.x): $Game" }
 $ClaudePaths = @('CLAUDE.md', '.claude')
 
 function Invoke-Git {
