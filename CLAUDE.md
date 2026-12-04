@@ -182,3 +182,7 @@ Protocolo plugin ↔ app: `src/shared/ipc.h` (`status.json`, `command.txt`, past
 - Respeitar §1.1 em **todo** commit e PR.
 - Para auditar releases/tags, corrigir o padrão ou preparar a próxima release, usar o agente `release-standard`
   (`.claude/agents/release-standard.md`): ele carrega as regras de §1.4 e é portátil para os outros projetos do Kelvin.
+
+@.claude/principles.md
+
+@.claude/project.md
