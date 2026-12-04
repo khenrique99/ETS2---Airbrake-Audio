@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and the proje
 
 ## [Unreleased]
 
+## [1.0.1-experimental] - 2026-12-04
+
+**Português:** release de teste (pré-lançamento) só para validar como o site apresenta as versões; sem mudança no plugin em relação à 1.0.0.
+
+**English:** test release (pre-release) only to validate how the website presents versions; no plugin change compared to 1.0.0.
+
 ## [1.0.0] - 2026-12-04
 
 > **Numeração reiniciada / Numbering restarted:** a primeira release pública do Trailer Sounds será a **1.0.0**
